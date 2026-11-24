@@ -1,0 +1,1209 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>5TRACK · חמש אצבעות</title>
+<meta name="description" content="מערכת מעקב פיתוח עובדים של תנועת חמש אצבעות">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d0d0d'/%3E%3Ctext x='50' y='70' font-size='62' font-family='Arial' font-weight='900' text-anchor='middle' fill='%23ff8714'%3E5%3C/text%3E%3C/svg%3E">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: a calm app shell. Home = roster of employee "lanes"; employee view = profile strip + note composer + timeline grouped by quarter, like laps on a track. */
+:root{
+  --bg:#f5f4f2;
+  --surface:#ffffff;
+  --ink:#121110;
+  --muted:#6b6560;
+  --line:#e3dfda;
+  --soft:#eeebe7;
+  --accent:#ff8714;
+  --accent-ink:#121110;
+  --accent-text:#ad5100;
+  --accent-soft:#fff0e1;
+  --deep:#121110;
+  --bar:#0d0d0d;
+  --bar-ink:#f5f4f2;
+  --bar-muted:#9a948e;
+  --c-strength:#2f7d5b; --c-strength-bg:#e1f1e8;
+  --c-improve:#ad5100; --c-improve-bg:#fdebd8;
+  --c-win:#2c5fa8; --c-win-bg:#e2ebf8;
+  --c-goal:#7a4aa6; --c-goal-bg:#eee5f6;
+  --c-general:#57524d; --c-general-bg:#ecebea;
+  --danger:#b3261e;
+  --f-display:"Heebo",system-ui,sans-serif;
+  --f-body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0b;--surface:#161514;--ink:#f3f1ee;--muted:#a29c96;--line:#2a2826;--soft:#1f1d1c;
+  --accent:#ff8714;--accent-ink:#121110;--accent-text:#ff9d42;--accent-soft:#2d1b0a;--deep:#f3f1ee;
+  --bar:#000000;--bar-ink:#f3f1ee;--bar-muted:#8d8780;
+  --c-strength:#7fd0a7;--c-strength-bg:#1b2f25;--c-improve:#ffb066;--c-improve-bg:#33210f;
+  --c-win:#8fb4ec;--c-win-bg:#1c2738;--c-goal:#c6a3e8;--c-goal-bg:#2a2136;--c-general:#b3ada7;--c-general-bg:#242220;
+  --danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b;--surface:#161514;--ink:#f3f1ee;--muted:#a29c96;--line:#2a2826;--soft:#1f1d1c;
+  --accent:#ff8714;--accent-ink:#121110;--accent-text:#ff9d42;--accent-soft:#2d1b0a;--deep:#f3f1ee;
+  --bar:#000000;--bar-ink:#f3f1ee;--bar-muted:#8d8780;
+  --c-strength:#7fd0a7;--c-strength-bg:#1b2f25;--c-improve:#ffb066;--c-improve-bg:#33210f;
+  --c-win:#8fb4ec;--c-win-bg:#1c2738;--c-goal:#c6a3e8;--c-goal-bg:#2a2136;--c-general:#b3ada7;--c-general-bg:#242220;
+  --danger:#ff8a80;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;direction:rtl}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);color:var(--bar-ink);border-bottom:3px solid var(--accent)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;padding:0}
+.logo{display:block;height:38px;width:auto}
+.brand b{font-family:var(--f-display);font-weight:900;font-size:22px;letter-spacing:.05em;direction:ltr;color:var(--bar-ink)}
+.brand b span{color:var(--accent)}
+.brand .div{width:1px;height:26px;background:#3a3633}
+.top .org{color:var(--bar-muted);font-size:14px;margin-inline-start:auto}
+@media (max-width:640px){.top .org{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--soft)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.plus{font-size:18px;line-height:1;font-weight:700}
+
+/* home */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 20px}
+.hero h1{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,4vw,34px);margin:0;text-wrap:balance;line-height:1.2}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.qtag{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--accent-text);background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;padding:16px 0 22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.stat b{display:block;font-family:var(--f-display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.search{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.emp{display:flex;flex-direction:column;gap:12px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.emp:hover{border-color:var(--accent);transform:translateY(-1px)}
+.emp-head{display:flex;gap:12px;align-items:center;min-width:0}
+.ava{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:16px;background:var(--ink);color:var(--accent)}
+.emp-name{font-family:var(--f-display);font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-role{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;gap:8px}
+.laps{display:flex;gap:3px;direction:ltr}
+.laps i{width:14px;height:6px;border-radius:3px;background:var(--soft)}
+.laps i.on{background:var(--accent)}
+.stale{color:var(--c-improve);font-weight:600}
+.example{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--c-goal);background:var(--c-goal-bg);padding:1px 7px;border-radius:999px}
+
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty h2{font-family:var(--f-display);font-size:22px;margin:0}
+.empty p{margin:0;color:var(--muted);max-width:46ch}
+.empty .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.notice{background:var(--accent-soft);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;font-size:15px}
+
+/* employee view */
+.back{margin-block:18px 6px}
+.profile{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding-block:14px 22px;border-bottom:1px solid var(--line)}
+.profile .ava{width:64px;height:64px;font-size:22px}
+.profile-main{flex:1 1 240px;min-width:0}
+.profile h1{font-family:var(--f-display);font-weight:900;font-size:clamp(24px,3.6vw,30px);margin:0;line-height:1.2;overflow-wrap:anywhere}
+.profile .sub{color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+.profile-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-top:22px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+@media (max-width:820px){.composer{position:static}}
+.composer h2,.tl-head h2{font-family:var(--f-display);font-size:18px;margin:0}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--muted)}
+.inp{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;width:100%;min-width:0;font-weight:400;color:var(--ink)}
+textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:transparent}
+.chip[data-c="strength"][aria-pressed="true"]{background:var(--c-strength-bg);color:var(--c-strength)}
+.chip[data-c="improve"][aria-pressed="true"]{background:var(--c-improve-bg);color:var(--c-improve)}
+.chip[data-c="win"][aria-pressed="true"]{background:var(--c-win-bg);color:var(--c-win)}
+.chip[data-c="goal"][aria-pressed="true"]{background:var(--c-goal-bg);color:var(--c-goal)}
+.chip[data-c="general"][aria-pressed="true"]{background:var(--c-general-bg);color:var(--c-general)}
+.chip[data-c="all"][aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+.tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.quarter{margin-bottom:26px}
+.q-label{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.q-label b{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--accent-text);white-space:nowrap}
+.q-label span{font-size:13px;color:var(--muted);white-space:nowrap}
+.q-label::after{content:"";flex:1;border-top:2px dotted var(--line)}
+.notes{display:flex;flex-direction:column;gap:10px;border-inline-start:3px solid var(--soft);padding-inline-start:16px;margin-inline-start:6px}
+.note{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.note::before{content:"";position:absolute;inset-inline-start:-23px;top:18px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:3px solid var(--dot,var(--muted))}
+.note[data-c="strength"]{--dot:var(--c-strength)}.note[data-c="improve"]{--dot:var(--c-improve)}.note[data-c="win"]{--dot:var(--c-win)}.note[data-c="goal"]{--dot:var(--c-goal)}.note[data-c="general"]{--dot:var(--c-general)}
+.note-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.tag{font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px}
+.tag[data-c="strength"]{background:var(--c-strength-bg);color:var(--c-strength)}
+.tag[data-c="improve"]{background:var(--c-improve-bg);color:var(--c-improve)}
+.tag[data-c="win"]{background:var(--c-win-bg);color:var(--c-win)}
+.tag[data-c="goal"]{background:var(--c-goal-bg);color:var(--c-goal)}
+.tag[data-c="general"]{background:var(--c-general-bg);color:var(--c-general)}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.note-actions{margin-inline-start:auto;display:flex;gap:2px}
+.note-actions .btn{padding:3px 10px;font-size:13px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,20,17,.45);display:grid;place-items:center;z-index:20;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:16px;width:min(460px,100%);max-height:100%;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{font-family:var(--f-display);margin:0;font-size:20px}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:30;font-size:15px}
+.loading{color:var(--muted);padding:40px 0;text-align:center}
+.top-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.top .org{margin-inline-start:0}
+.who{font-size:14px;color:var(--bar-muted)}
+.btn.bar{background:transparent;border-color:#3a3633;color:var(--bar-ink);padding:6px 12px;font-size:14px}
+.btn.bar:hover{border-color:var(--accent);color:var(--accent)}
+.login{min-height:calc(100vh - 140px);display:grid;place-items:center;padding-block:32px}
+.login-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.login-hero{background:var(--bar);color:var(--bar-ink);padding:28px 24px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;border-bottom:3px solid var(--accent)}
+.login-hero svg{height:72px;width:auto}
+.login-hero h1{font-family:var(--f-display);font-weight:900;font-size:26px;margin:0;line-height:1.2}
+.login-hero p{margin:0;color:var(--bar-muted);font-size:15px}
+.login-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px}
+.login-body .btn.primary{justify-content:center;padding:11px 16px;font-size:16px}
+.err{color:var(--danger);font-size:14px;margin:0;min-height:1.2em}
+.inp.ltr{direction:ltr;text-align:left}
+.ulist{display:flex;flex-direction:column;gap:8px}
+.urow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.urow b{direction:ltr;flex:1;min-width:0;overflow-wrap:anywhere}
+.urow .btn{padding:3px 10px;font-size:13px}
+/* goals */
+.gs{font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.gs[data-s="done"]{background:var(--c-strength-bg);color:var(--c-strength);border-color:transparent}
+.gs[data-s="missed"]{background:var(--c-improve-bg);color:var(--c-improve);border-color:transparent}
+.note[data-s="done"] .note-text,.note[data-s="missed"] .note-text{color:var(--muted)}
+.gbox{background:var(--c-goal-bg);border-radius:var(--r);padding:14px 16px;margin-bottom:22px;display:flex;flex-direction:column;gap:10px}
+.gbox h3{margin:0;font-family:var(--f-display);font-size:16px;color:var(--c-goal)}
+.grow{background:var(--surface);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.grow .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.grow .ask{color:var(--c-goal);font-weight:700}
+.gbtns{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+.gbtns .btn{padding:3px 10px;font-size:13px}
+/* summary */
+.sum-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:14px 18px;border-bottom:1px solid var(--line)}
+.sum-head h1{font-family:var(--f-display);font-weight:900;font-size:clamp(24px,3.6vw,30px);margin:0;line-height:1.2}
+.sum-head p{margin:4px 0 0;color:var(--muted)}
+.qpick{display:flex;flex-wrap:wrap;gap:6px;padding-block:16px}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;border-top:4px solid var(--dot,var(--muted))}
+.sec[data-c="strength"]{--dot:var(--c-strength)}.sec[data-c="improve"]{--dot:var(--c-improve)}.sec[data-c="win"]{--dot:var(--c-win)}.sec[data-c="goal"]{--dot:var(--c-goal)}.sec[data-c="general"]{--dot:var(--c-general)}
+.sec h2{font-family:var(--f-display);font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.sec h2 span{color:var(--muted);font-weight:500;font-size:14px}
+.sec ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:8px}
+.sec li{overflow-wrap:anywhere;white-space:pre-wrap}
+.sec li small{display:block;color:var(--muted);font-size:13px}
+.sec.wide{grid-column:1/-1}
+/* employee page */
+.emp-wrap{max-width:880px}
+.phead{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
+.phead-top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:20px}
+.phead .ava{width:60px;height:60px;font-size:21px}
+.pmain{flex:1 1 220px;min-width:0}
+.pmain h1{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3.4vw,28px);margin:0;line-height:1.2;overflow-wrap:anywhere}
+.pmain .sub{color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.pacts{display:flex;gap:8px;flex-wrap:wrap}
+.pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg)}
+.pstat{padding:12px 20px;border-inline-start:1px solid var(--line);min-width:0}
+.pstat:first-child{border-inline-start:0}
+.pstat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.pstat span{font-size:13px;color:var(--muted)}
+.pstat.hl b{color:var(--c-goal)}
+@media (max-width:600px){.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pstat:nth-child(3){border-inline-start:0}.pstat:nth-child(n+3){border-top:1px solid var(--line)}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:24px 0 18px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 14px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .cnt{font-size:12px;background:var(--soft);color:var(--muted);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.qc-btn{width:100%;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;color:var(--muted);cursor:pointer;text-align:start;font-size:15px;margin-bottom:20px}
+.qc-btn:hover{border-color:var(--accent);color:var(--ink)}
+.qc-btn i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px}
+.qc{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:22px;box-shadow:0 0 0 3px var(--accent-soft)}
+.qc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.qc-row label.f{width:170px}
+.qc-row .btns{display:flex;gap:8px}
+.note-actions{opacity:0;transition:opacity .15s}
+.note:hover .note-actions,.note:focus-within .note-actions{opacity:1}
+@media (hover:none){.note-actions{opacity:1}}
+.gsec{margin-bottom:24px}
+.gsec h3{font-size:15px;font-weight:800;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.gsec h3 span{font-size:12px;background:var(--soft);color:var(--muted);border-radius:999px;padding:1px 8px}
+.glist{display:flex;flex-direction:column;gap:8px}
+.gitem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--c-goal)}
+.gitem[data-s="done"]{border-inline-start-color:var(--c-strength)}
+.gitem[data-s="missed"]{border-inline-start-color:var(--c-improve)}
+.gitem .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--muted)}
+/* quarterly assessment */
+.sblock{margin-top:24px}
+.sblock>h2{font-size:18px;font-weight:800;margin:0 0 12px}
+.assess{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.assess{grid-template-columns:minmax(0,1fr)}}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.verdict .vt{font-size:13px;font-weight:700;color:var(--muted)}
+.verdict b{display:block;font-size:22px;font-weight:900;line-height:1.25;margin-top:2px}
+.verdict ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:7px}
+.alabel{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.mix{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft);gap:2px}
+.mix i{display:block;height:100%}
+.mix i[data-c="strength"]{background:var(--c-strength)}.mix i[data-c="win"]{background:var(--c-win)}.mix i[data-c="improve"]{background:var(--c-improve)}.mix i[data-c="goal"]{background:var(--c-goal)}.mix i[data-c="general"]{background:var(--c-general)}
+.mix i[data-s="done"]{background:var(--c-strength)}.mix i[data-s="missed"]{background:var(--c-improve)}.mix i[data-s="open"]{background:var(--c-goal)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:96px;align-items:end}
+.mon{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;color:var(--muted)}
+.mon .bar{width:100%;max-width:60px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px}
+.mon .bar.zero{background:var(--soft)}
+.mon b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+/* AI report */
+.ai{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ai-h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--bar);color:var(--bar-ink)}
+.ai-h h2{margin:0;font-size:17px;font-weight:800}
+.ai-h p{margin:2px 0 0;font-size:13px;color:var(--bar-muted)}
+.ai-h .btns{display:flex;gap:8px;flex-wrap:wrap}
+.ai-body{padding:20px 22px 8px;max-width:78ch;line-height:1.7}
+.ai-body h3{font-size:16px;font-weight:800;margin:20px 0 6px;color:var(--accent-text)}
+.ai-body h3:first-child{margin-top:0}
+.ai-body p{margin:0 0 10px}
+.ai-body ul{margin:0 0 10px;padding-inline-start:20px}
+.ai-body li{margin-bottom:5px}
+.ai-empty{padding:22px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.ai-meta{padding:4px 22px 18px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ai-warn{margin:14px 22px 0;background:var(--accent-soft);border-radius:10px;padding:8px 12px;font-size:14px}
+.thinking{display:flex;align-items:center;gap:10px;padding:22px;color:var(--muted)}
+.thinking i{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.ava{overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-pick{display:flex;align-items:center;gap:14px}
+.photo-pick .ava{width:72px;height:72px;font-size:24px}
+.photo-pick .pbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.photo-pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.urow .dn{font-weight:400;color:var(--muted);font-size:14px;margin-inline-start:6px}
+@media (max-width:640px){.top-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px}.btn.bar{padding:4px 10px;font-size:13px}.who{display:none}}
+/* crumbs */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted);padding-top:20px}
+.crumbs button{background:none;border:0;padding:2px 0;color:var(--muted);cursor:pointer;font-weight:600}
+.crumbs button:hover{color:var(--accent-text)}
+.crumbs .sep{opacity:.45}
+.crumbs .cur{color:var(--ink);font-weight:700}
+/* dashboard */
+.dash-hero{padding-block:22px 20px}
+.dash-hero h1{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,4vw,34px);margin:0;line-height:1.2}
+.dash-hero p{margin:6px 0 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile .ti{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--ink);margin-bottom:10px}
+.tile .ti svg{width:20px;height:20px}
+.tile b{font-size:17px;font-weight:800}
+.tile span{color:var(--muted);font-size:14px}
+.tile .num{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:auto;padding-top:6px}
+.tile.main{background:var(--bar);color:var(--bar-ink);border-color:var(--bar)}
+.tile.main span{color:var(--bar-muted)}
+.tile.main .ti{background:var(--accent);color:var(--accent-ink)}
+.tile.warn .num{color:var(--c-improve)}
+.tile.goal .num{color:var(--c-goal)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-family:var(--f-display);font-size:17px;margin:0;font-weight:800}
+.act{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;text-align:start;cursor:pointer}
+.act:first-of-type{border-top:0}
+.act:hover{background:var(--accent-soft)}
+.act .ava{width:36px;height:36px;font-size:13px}
+.act-main{flex:1;min-width:0}
+.act-top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px}
+.act-top strong{font-weight:700}
+.act-top time{color:var(--muted);font-size:13px;margin-inline-start:auto}
+.act p{margin:3px 0 0;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* finder */
+.find-head{padding-block:18px 14px;display:flex;flex-direction:column;gap:14px}
+.find-head h1{font-family:var(--f-display);font-weight:900;font-size:clamp(24px,3.6vw,30px);margin:0;line-height:1.2}
+.find-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.bigsearch{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.bigsearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.bigsearch svg{width:20px;height:20px;color:var(--muted);flex:none}
+.bigsearch input{flex:1;min-width:0;border:0;background:transparent;padding:14px 0;font-size:17px;outline:none}
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fsel{display:flex;gap:8px;flex-wrap:wrap}
+.sel{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--ink);max-width:100%}
+.rcount{font-size:14px;color:var(--muted);margin:2px 0 10px}
+.elist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ghead{display:flex;justify-content:space-between;padding:9px 18px;background:var(--soft);font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.erow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:16px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;text-align:start;cursor:pointer}
+.ghead+.erow{border-top:0}
+.erow:hover{background:var(--accent-soft)}
+.erow .ava{width:40px;height:40px;font-size:14px}
+.erow .nm{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.erow .sb{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.erow .upd{font-size:13px;color:var(--muted);white-space:nowrap;text-align:end}
+.erow .upd.stale{color:var(--c-improve)}
+.erow .gpill{font-size:12px;font-weight:700;color:var(--c-goal);background:var(--c-goal-bg);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.erow .chev{color:var(--muted);font-size:20px;line-height:1}
+@media (max-width:640px){.erow{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.erow .laps,.erow .chev{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" id="homeBtn" aria-label="חזרה לעמוד הבית">
+      <svg class="logo" viewBox="0 0 120 178" role="img" aria-label="חמש אצבעות"><path fill="#ff8714" d="M52 0h3v1h-3zM52 1h5v1h-5zM52 2h7v1h-7zM27 3h3v1h-3zM52 3h10v1h-10zM52 4h12v1h-12zM27 4h5v1h-5zM52 5h15v1h-15zM27 5h7v1h-7zM27 6h10v1h-10zM52 6h16v2h-16zM27 7h12v1h-12zM27 8h14v1h-14zM27 9h15v1h-15zM77 10h4v1h-4zM27 10h16v2h-16zM77 11h6v1h-6zM77 12h9v1h-9zM77 13h11v1h-11zM77 14h14v1h-14zM77 15h15v1h-15zM77 16h16v1h-16zM27 12h17v7h-17zM103 37h2v1h-2zM102 38h5v1h-5zM102 39h8v1h-8zM102 40h10v1h-10zM102 41h13v1h-13zM102 42h15v1h-15zM102 43h16v1h-16zM52 8h17v62h-17zM77 17h17v53h-17zM78 70h16v1h-16zM52 70h16v1h-16zM102 44h17v38h-17zM27 19h16v64h-16zM103 82h16v1h-16zM66 85h14v1h-14zM61 86h25v1h-25zM58 87h30v1h-30zM0 87h4v1h-4zM0 88h7v1h-7zM55 88h36v1h-36zM53 89h40v1h-40zM0 89h9v1h-9zM51 90h44v1h-44zM0 90h11v1h-11zM0 91h13v1h-13zM50 91h47v1h-47zM48 92h51v1h-51zM0 92h16v1h-16zM46 93h54v1h-54zM45 94h57v1h-57zM0 93h17v3h-17zM44 95h59v1h-59zM43 96h61v1h-61zM41 97h64v1h-64zM40 98h66v1h-66zM39 99h68v1h-68zM38 100h70v1h-70zM38 101h71v1h-71zM37 102h73v1h-73zM77 103h34v1h-34zM36 103h33v1h-33zM83 104h28v1h-28zM35 104h30v1h-30zM35 105h27v1h-27zM86 105h26v1h-26zM88 106h25v1h-25zM34 106h26v1h-26zM33 107h25v1h-25zM90 107h23v1h-23zM33 108h23v1h-23zM91 108h23v1h-23zM32 109h23v1h-23zM93 109h22v1h-22zM94 110h21v1h-21zM32 110h22v1h-22zM31 111h22v1h-22zM95 111h21v1h-21zM96 112h20v1h-20zM31 112h21v1h-21zM30 113h21v1h-21zM97 113h19v1h-19zM30 114h20v1h-20zM97 114h20v1h-20zM98 115h19v1h-19zM29 115h21v1h-21zM98 116h20v1h-20zM29 116h20v1h-20zM99 117h19v1h-19zM29 117h19v1h-19zM28 118h20v1h-20zM100 118h18v1h-18zM100 119h19v2h-19zM28 119h19v2h-19zM28 121h18v1h-18zM27 122h19v2h-19zM101 121h18v4h-18zM27 124h18v3h-18zM27 127h17v3h-17zM102 125h18v13h-18zM101 138h18v3h-18zM100 141h19v2h-19zM100 143h18v1h-18zM99 144h19v1h-19zM98 145h20v1h-20zM98 146h19v1h-19zM0 96h18v52h-18zM97 147h20v1h-20zM0 148h19v1h-19zM96 148h21v1h-21zM0 149h21v1h-21zM26 130h18v21h-18zM95 149h21v2h-21zM0 150h24v1h-24zM93 151h22v1h-22zM92 152h23v1h-23zM91 153h23v1h-23zM89 154h25v1h-25zM88 155h25v1h-25zM86 156h27v1h-27zM84 157h28v1h-28zM0 151h44v8h-44zM81 158h30v1h-30zM79 159h31v1h-31zM1 159h43v1h-43zM3 160h41v1h-41zM78 160h32v1h-32zM78 161h31v1h-31zM5 161h39v1h-39zM7 162h37v1h-37zM78 162h30v1h-30zM9 163h35v1h-35zM78 163h29v1h-29zM78 164h28v1h-28zM12 164h32v1h-32zM14 165h30v1h-30zM78 165h27v1h-27zM78 166h26v1h-26zM17 166h27v1h-27zM78 167h25v1h-25zM19 167h25v1h-25zM78 168h23v1h-23zM21 168h23v1h-23zM23 169h21v1h-21zM78 169h22v1h-22zM78 170h20v1h-20zM25 170h19v1h-19zM28 171h16v1h-16zM78 171h19v1h-19zM30 172h14v1h-14zM78 172h17v1h-17zM78 173h15v1h-15zM32 173h12v1h-12zM34 174h10v1h-10zM78 174h12v1h-12zM78 175h9v1h-9zM37 175h7v1h-7zM79 176h5v1h-5zM39 176h5v1h-5zM41 177h3v1h-3z"/></svg><span class="div" aria-hidden="true"></span>
+      <b>5<span>TRACK</span></b>
+    </button>
+    <div class="top-actions"><span class="org">מעקב פיתוח עובדים · חמש אצבעות</span><span id="topUser"></span></div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p class="loading">טוען את הנתונים שלך…</p>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function(){
+const CATS = {
+  strength:"חוזקה", improve:"לשיפור", win:"הישג", goal:"יעד", general:"כללי"
+};
+const GS = {open:"פתוח", done:"הושג", missed:"לא הושג"};
+const gsOf = n => n.status==="done"||n.status==="missed" ? n.status : "open";
+const app = document.getElementById("app");
+const modalRoot = document.getElementById("modalRoot");
+const toastRoot = document.getElementById("toastRoot");
+
+let db=null, uid=null, col=null, canWrite=true;
+let employees=[], notes=[], loaded=false, offline=false;
+let view={page:"home", empId:null};
+let ui={search:"", filter:"all", composeCat:"general", composeText:"", composeDate:today()};
+let usersCfg={}, cfgLoaded=false, isOwner=false, authed=null, authUser=null, me=null, setupDone=null, authMsg="";
+let reports=[], sampler=null, samplerReady=true, ai={running:false,text:"",ctl:null,empId:null,key:null,err:""};
+const LOGO=document.querySelector(".logo").outerHTML;
+const CFG=window.FIREBASE_CONFIG||null;
+const configured=!!(CFG&&CFG.apiKey&&!/REPLACE|PASTE/.test(CFG.apiKey));
+const EMAIL_DOMAIN=(window.TRACK_EMAIL_DOMAIN||"users.5track.example.com");
+const toEmail=u=>u+"@"+EMAIL_DOMAIN;
+let fbApp=null,auth=null,unsubs=[],settingUp=false;
+function stopSubs(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]}
+function authErr(e){
+  const c=e&&e.code||"";
+  if(/wrong-password|user-not-found|invalid-credential|invalid-login|invalid-email/.test(c)) return "שם המשתמש או הסיסמה שגויים";
+  if(/too-many-requests/.test(c)) return "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות";
+  if(/weak-password/.test(c)) return "הסיסמה חלשה מדי. השתמש לפחות ב-6 תווים";
+  if(/email-already-in-use/.test(c)) return "שם המשתמש הזה כבר תפוס";
+  if(/network/.test(c)) return "אין חיבור לאינטרנט";
+  if(/operation-not-allowed/.test(c)) return "כניסה בסיסמה לא הופעלה ב-Firebase (Authentication › Email/Password)";
+  return "הפעולה לא הצליחה ("+(c||"שגיאה")+")";
+}
+
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function quarterOf(s){const [y,m]=s.split("-").map(Number);return {y,q:Math.floor((m-1)/3)+1,key:y*10+Math.floor((m-1)/3)+1}}
+function qName(q){return "רבעון "+q.q+" · "+q.y}
+function fmtDate(s){const [y,m,d]=s.split("-");return d+"."+m+"."+y}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initials(n){const p=String(n||"").trim().split(/\s+/);return ((p[0]||"")[0]||"")+((p[1]||"")[0]||"")}
+function daysSince(s){return Math.floor((Date.now()-new Date(s+"T12:00:00").getTime())/864e5)}
+function toast(msg){toastRoot.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>toastRoot.innerHTML="",2400)}
+
+function notesFor(id){return notes.filter(n=>n.employeeId===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0))}
+function curQ(){return quarterOf(today())}
+
+/* ---------- routing ---------- */
+function readHash(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith("emp-")) view={page:"emp",empId:h.slice(4)};
+  else if(h.startsWith("sum-")) view={page:"sum",empId:h.slice(4)};
+  else if(h==="find") view={page:"find",empId:null};
+  else view={page:"home",empId:null};
+}
+function go(page,id){
+  const h = page==="emp" ? "#emp-"+id : page==="sum" ? "#sum-"+id : page==="find" ? "#find" : "#home";
+  if(location.hash!==h) location.hash=h; else {readHash();render();}
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>{const prev=ui.lastEmp;readHash();ui.filter="all";if(view.page==="emp"&&view.empId!==prev){ui.etab="timeline";ui.composeOpen=false;ui.composeText="";}if(view.empId)ui.lastEmp=view.empId;render();});
+document.getElementById("homeBtn").onclick=()=>go("home");
+
+/* ---------- render ---------- */
+function renderTop(){
+  const t=document.getElementById("topUser");
+  if(!authed){t.innerHTML="";return}
+  t.innerHTML='<span class="who" title="'+esc(authed)+'">'+esc(displayName())+'</span>'+(isOwner?'<button class="btn bar" id="usersBtn">ניהול משתמשים</button>':'')+'<button class="btn bar" id="pwBtn">החלפת סיסמה</button><button class="btn bar" id="logoutBtn">יציאה</button>';
+  document.getElementById("logoutBtn").onclick=()=>auth.signOut();
+  document.getElementById("pwBtn").onclick=pwModal;
+  const ub=document.getElementById("usersBtn");if(ub)ub.onclick=usersModal;
+}
+function loginShell(title,sub,body){
+  return '<section class="login"><form class="login-card" id="loginForm" novalidate>'+
+    '<div class="login-hero">'+LOGO.replace('class="logo"','')+'<h1>'+title+'</h1><p>'+sub+'</p></div>'+
+    '<div class="login-body">'+body+'</div></form></section>';
+}
+function renderLogin(){
+  app.innerHTML=loginShell('ברוכים הבאים ל-5TRACK','מערכת מעקב פיתוח עובדים של חמש אצבעות',
+    '<label class="f">שם משתמש<input class="inp ltr" id="lg_user" autocomplete="username" autocapitalize="off" spellcheck="false"></label>'+
+    '<label class="f">סיסמה<input class="inp ltr" id="lg_pass" type="password" autocomplete="current-password"></label>'+
+    '<p class="err" id="lg_err" role="alert">'+esc(authMsg)+'</p>'+
+    '<button class="btn primary" id="lg_btn" type="submit">כניסה</button>');
+  authMsg="";
+  const f=document.getElementById("loginForm"),err=document.getElementById("lg_err"),btn=document.getElementById("lg_btn");
+  document.getElementById("lg_user").focus();
+  f.addEventListener("submit",async ev=>{
+    ev.preventDefault();
+    const u=document.getElementById("lg_user").value.trim().toLowerCase(),p=document.getElementById("lg_pass").value;
+    if(!u||!p){err.textContent="יש למלא שם משתמש וסיסמה";return}
+    if(!/^[a-z0-9._-]{3,40}$/.test(u)){err.textContent="שם המשתמש או הסיסמה שגויים";return}
+    btn.disabled=true;btn.textContent="בודק…";
+    try{await auth.signInWithEmailAndPassword(toEmail(u),p);}
+    catch(e){err.textContent=authErr(e);document.getElementById("lg_pass").value="";btn.disabled=false;btn.textContent="כניסה";}
+  });
+}
+function renderSetup(){
+  app.innerHTML=loginShell('הגדרה ראשונית','יצירת חשבון מנהל המערכת הראשון',
+    '<p class="hint">המסך הזה מופיע פעם אחת בלבד. מי שיוצר כאן חשבון יהיה מנהל המערכת.</p>'+
+    '<label class="f">שם משתמש<input class="inp ltr" id="su_user" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="first.last"></label>'+
+    '<label class="f">שם לתצוגה<input class="inp" id="su_disp" placeholder="השם הפרטי שלך"></label>'+
+    '<label class="f">סיסמה (לפחות 8 תווים)<input class="inp ltr" id="su_pass" type="password" autocomplete="new-password"></label>'+
+    '<label class="f">אימות סיסמה<input class="inp ltr" id="su_pass2" type="password" autocomplete="new-password"></label>'+
+    '<p class="err" id="su_err" role="alert"></p>'+
+    '<button class="btn primary" id="su_btn" type="submit">יצירת חשבון מנהל</button>');
+  const f=document.getElementById("loginForm"),err=document.getElementById("su_err"),btn=document.getElementById("su_btn");
+  f.addEventListener("submit",async ev=>{
+    ev.preventDefault();
+    const u=document.getElementById("su_user").value.trim().toLowerCase(),d=document.getElementById("su_disp").value.trim().slice(0,40);
+    const p=document.getElementById("su_pass").value,p2=document.getElementById("su_pass2").value;
+    if(!/^[a-z0-9._-]{3,40}$/.test(u)){err.textContent="שם משתמש: 3 תווים לפחות, אותיות באנגלית, ספרות, נקודה או מקף";return}
+    if(p.length<8){err.textContent="הסיסמה צריכה להכיל לפחות 8 תווים";return}
+    if(p!==p2){err.textContent="הסיסמאות לא זהות";return}
+    btn.disabled=true;btn.textContent="יוצר…";settingUp=true;
+    try{
+      const cred=await auth.createUserWithEmailAndPassword(toEmail(u),p);
+      const id=cred.user.uid,b=db.batch();
+      b.set(db.doc("users/"+id),{username:u,display:d,role:"admin",active:true,createdAt:Date.now()});
+      b.set(db.doc("config/setup"),{done:true,adminUid:id,at:Date.now()});
+      await b.commit();
+      setupDone=true; settingUp=false; startSession(cred.user);
+    }catch(e){settingUp=false;err.textContent=authErr(e);btn.disabled=false;btn.textContent="יצירת חשבון מנהל";if(auth.currentUser)auth.signOut();}
+  });
+}
+function renderNotConfigured(){
+  app.innerHTML=loginShell('5TRACK עוד לא מחוברת','חסרים פרטי החיבור ל-Firebase',
+    '<p style="margin:0">צריך למלא את הקובץ <b dir="ltr">firebase-config.js</b> בפרטי הפרויקט מ-Firebase. ההוראות נמצאות בקובץ <b dir="ltr">README.md</b>.</p>');
+}
+function render(){
+  renderTop();
+  if(!configured) return renderNotConfigured();
+  if(!authUser){
+    if(setupDone===null){app.innerHTML='<p class="loading">טוען…</p>';return}
+    return setupDone?renderLogin():renderSetup();
+  }
+  if(!loaded||!authed){
+    app.innerHTML = offline
+      ? '<div class="empty" style="margin-top:28px"><h2>לא הצלחנו להתחבר</h2><p>בדוק את החיבור לאינטרנט ורענן את העמוד.</p></div>'
+      : '<p class="loading">טוען את הנתונים שלך…</p>';
+    return;
+  }
+  if(view.page==="emp"||view.page==="sum"){
+    const e=employees.find(x=>x.id===view.empId);
+    if(e) return view.page==="sum" ? renderSum(e) : renderEmp(e);
+    view={page:"home"};
+  }
+  if(view.page==="find") return renderFind();
+  renderDash();
+}
+
+const ICON={
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>'
+};
+function crumbs(items){
+  return '<nav class="crumbs" aria-label="ניווט">'+items.map((it,i)=>{
+    const last=i===items.length-1;
+    return (i?'<span class="sep" aria-hidden="true">›</span>':'')+(last?'<span class="cur">'+esc(it.label)+'</span>':'<button data-crumb="'+it.to+'">'+esc(it.label)+'</button>');
+  }).join("")+'</nav>';
+}
+function bindCrumbs(){app.querySelectorAll("[data-crumb]").forEach(b=>b.onclick=()=>{const [p,id]=b.dataset.crumb.split(":");go(p,id)})}
+function isStale(e){const ns=notesFor(e.id);return !ns.length||daysSince(ns[0].date)>45}
+function openGoals(e){return notesFor(e.id).filter(n=>n.cat==="goal"&&gsOf(n)==="open").length}
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const S=240,side=Math.min(img.naturalWidth,img.naturalHeight);
+    const c=document.createElement("canvas");c.width=c.height=Math.min(S,side);
+    const sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+    c.getContext("2d").drawImage(img,sx,sy,side,side,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",0.82);
+  } finally {URL.revokeObjectURL(url)}
+}
+function displayName(u){
+  u=u||authed;const rec=usersCfg&&usersCfg[u];
+  if(rec&&rec.display) return rec.display;
+  const p=String(u||"").split(".")[0];return p?p.charAt(0).toUpperCase()+p.slice(1):"";
+}
+function ava(e,cls){
+  return '<span class="ava'+(cls?' '+cls:'')+'" aria-hidden="true">'+(e.photoData&&/^data:image\/(jpeg|png|webp);base64,/.test(e.photoData)?'<img src="'+e.photoData+'" alt="" loading="lazy">':esc(initials(e.name)))+'</span>';
+}
+function hello(){const h=new Date().getHours();return h<12?"בוקר טוב":h<17?"צהריים טובים":h<21?"ערב טוב":"לילה טוב"}
+
+function renderDash(){
+  const cq=curQ();
+  const stale=employees.filter(isStale).length;
+  const goals=notes.filter(n=>n.cat==="goal"&&gsOf(n)==="open").length;
+  const thisQ=notes.filter(n=>quarterOf(n.date).key===cq.key).length;
+  let html='<section class="dash-hero"><span class="qtag">'+esc(qName(cq))+'</span><h1>'+hello()+', '+esc(displayName())+'</h1>'+
+    '<p>'+(employees.length?employees.length+' עובדים במעקב · '+thisQ+' נקודות נרשמו ברבעון הנוכחי':'בוא נתחיל להוסיף עובדים למערכת')+'</p></section>';
+  if(!canWrite) html+='<div class="notice">יש לך גישת צפייה בלבד. כדי לרשום נקודות, בקש מבעל המערכת הרשאת Contributor או Editor.</div>';
+  html+='<div class="tiles">'+
+    '<button class="tile main" data-t="find"><span class="ti">'+ICON.search+'</span><b>מציאת עובד</b><span>חיפוש לפי שם, צוות או סניף</span></button>'+
+    '<button class="tile" data-t="add"'+(canWrite?'':' disabled')+'><span class="ti">'+ICON.plus+'</span><b>הוספת עובד</b><span>פתיחת כרטיס לעובד חדש</span></button>'+
+    '<button class="tile warn" data-t="stale"><span class="ti">'+ICON.clock+'</span><b>דורשים עדכון</b><span>ללא נקודה חדשה מעל 45 יום</span><span class="num">'+stale+'</span></button>'+
+    '<button class="tile goal" data-t="goals"><span class="ti">'+ICON.target+'</span><b>יעדים פתוחים</b><span>יעדים שעוד לא סומנו</span><span class="num">'+goals+'</span></button>'+
+  '</div>';
+  if(!employees.length){
+    html+='<div class="empty"><h2>עוד אין כאן עובדים</h2>'+
+      '<p>הוסף את העובד הראשון, ומשם כל המנהלים יוכלו לרשום עליו נקודות לאורך השנה.</p>'+
+      '<div class="row"><button class="btn primary" id="addEmp"'+(canWrite?'':' disabled')+'><span class="plus">+</span> הוספת עובד ראשון</button>'+
+      '<button class="btn" id="addSample"'+(canWrite?'':' disabled')+'>הצג עובד לדוגמה</button></div></div>';
+  }
+  app.innerHTML=html;
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const t=b.dataset.t;
+    if(t==="add") return empModal();
+    ui.fpreset = t==="stale"?"stale":t==="goals"?"goals":"all";
+    ui.search="";ui.fteam="";go("find");
+  });
+  app.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>go("emp",b.dataset.emp));
+  const ae=document.getElementById("addEmp"); if(ae) ae.onclick=()=>empModal();
+  const s=document.getElementById("addSample"); if(s) s.onclick=addSample;
+}
+
+function renderFind(){
+  ui.fpreset=ui.fpreset||"all"; ui.fsort=ui.fsort||"name"; ui.fteam=ui.fteam||"";
+  const teams=[...new Set(employees.map(e=>(e.team||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"he"));
+  if(ui.fteam&&!teams.includes(ui.fteam)) ui.fteam="";
+  const presets=[["all","כל העובדים",employees.length],["stale","דורשים עדכון",employees.filter(isStale).length],["goals","עם יעדים פתוחים",employees.filter(e=>openGoals(e)>0).length]];
+  let html=crumbs([{label:"בית",to:"home"},{label:"מציאת עובד"}])+
+    '<section class="find-head"><div class="find-title"><h1>מציאת עובד</h1>'+(canWrite?'<button class="btn primary" id="addEmp"><span class="plus">+</span> הוספת עובד</button>':'')+'</div>'+
+    '<label class="bigsearch">'+ICON.search+'<input id="fsearch" type="search" placeholder="הקלד שם, תפקיד, צוות או סניף…" value="'+esc(ui.search)+'" aria-label="חיפוש עובד" autocomplete="off"></label>'+
+    '<div class="fbar"><div class="fchips" role="group" aria-label="סינון">'+presets.map(([k,l,c])=>'<button class="chip" data-c="all" data-fp="'+k+'" aria-pressed="'+(ui.fpreset===k)+'">'+l+' ('+c+')</button>').join("")+'</div>'+
+    '<div class="fsel">'+(teams.length?'<select class="sel" id="fteam" aria-label="צוות או סניף"><option value="">כל הצוותים</option>'+teams.map(t=>'<option'+(t===ui.fteam?' selected':'')+'>'+esc(t)+'</option>').join("")+'</select>':'')+
+    '<select class="sel" id="fsort" aria-label="מיון"><option value="name"'+(ui.fsort==="name"?' selected':'')+'>מיון לפי שם</option><option value="recent"'+(ui.fsort==="recent"?' selected':'')+'>עודכנו לאחרונה</option><option value="oldest"'+(ui.fsort==="oldest"?' selected':'')+'>הכי הרבה זמן בלי עדכון</option></select></div></div>'+
+    '</section><div id="fres"></div>';
+  app.innerHTML=html;
+  bindCrumbs();
+  const ae=document.getElementById("addEmp"); if(ae) ae.onclick=()=>empModal();
+  const fs=document.getElementById("fsearch");
+  fs.oninput=()=>{ui.search=fs.value;renderResults()};
+  app.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{ui.fpreset=b.dataset.fp;app.querySelectorAll("[data-fp]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderResults()});
+  const ft=document.getElementById("fteam"); if(ft) ft.onchange=()=>{ui.fteam=ft.value;renderResults()};
+  document.getElementById("fsort").onchange=ev=>{ui.fsort=ev.target.value;renderResults()};
+  renderResults();
+}
+function lastDate(e){const ns=notesFor(e.id);return ns.length?ns[0].date:""}
+function renderResults(){
+  const box=document.getElementById("fres"); if(!box) return;
+  const q=ui.search.trim().toLowerCase();
+  let list=employees.filter(e=>{
+    if(q&&!(e.name+" "+(e.role||"")+" "+(e.team||"")).toLowerCase().includes(q)) return false;
+    if(ui.fteam&&(e.team||"").trim()!==ui.fteam) return false;
+    if(ui.fpreset==="stale"&&!isStale(e)) return false;
+    if(ui.fpreset==="goals"&&!openGoals(e)) return false;
+    return true;
+  });
+  const byName=(a,b)=>a.name.localeCompare(b.name,"he");
+  if(ui.fsort==="recent") list.sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||byName(a,b));
+  else if(ui.fsort==="oldest") list.sort((a,b)=>lastDate(a).localeCompare(lastDate(b))||byName(a,b));
+  else list.sort(byName);
+  if(!employees.length){box.innerHTML='<div class="empty"><h2>עוד אין עובדים במערכת</h2><p>הוסף עובד ראשון כדי להתחיל.</p></div>';return}
+  if(!list.length){box.innerHTML='<div class="empty"><h2>לא נמצאו עובדים</h2><p>נסה חיפוש אחר, או הסר את הסינון.</p></div>';return}
+  const cq=curQ();const laps=[];let y=cq.y,qq=cq.q;for(let i=0;i<4;i++){laps.unshift(y*10+qq);qq--;if(!qq){qq=4;y--;}}
+  const row=e=>{const ld=lastDate(e),st=isStale(e),g=openGoals(e),keys=new Set(notesFor(e.id).map(n=>quarterOf(n.date).key));
+    return '<button class="erow" data-emp="'+esc(e.id)+'">'+ava(e)+
+      '<span style="min-width:0"><span class="nm" style="display:block">'+esc(e.name)+(e.example?' <span class="example">דוגמה</span>':'')+'</span><span class="sb" style="display:block">'+esc([e.role,e.team].filter(Boolean).join(" · ")||"ללא תפקיד")+'</span></span>'+
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'+(g?'<span class="gpill">'+g+' יעדים פתוחים</span>':'')+'<span class="upd'+(st?' stale':'')+'">'+(ld?'עודכן '+fmtDate(ld):'אין נקודות')+'</span></span>'+
+      '<span class="laps" title="נקודות ב-4 הרבעונים האחרונים">'+laps.map(k=>'<i class="'+(keys.has(k)?'on':'')+'"></i>').join("")+'</span>'+
+      '<span class="chev" aria-hidden="true">‹</span></button>'};
+  const group = ui.fsort==="name" && !q && !ui.fteam;
+  let html='<p class="rcount">'+list.length+(list.length===1?' עובד':' עובדים')+'</p><div class="elist">';
+  if(group){
+    const gs={};list.forEach(e=>{const t=(e.team||"").trim()||"ללא צוות";(gs[t]=gs[t]||[]).push(e)});
+    Object.keys(gs).sort((a,b)=>a==="ללא צוות"?1:b==="ללא צוות"?-1:a.localeCompare(b,"he")).forEach(t=>{html+='<div class="ghead"><span>'+esc(t)+'</span><span>'+gs[t].length+'</span></div>'+gs[t].map(row).join("")});
+  } else html+=list.map(row).join("");
+  box.innerHTML=html+'</div>';
+  box.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>go("emp",b.dataset.emp));
+}
+function stat(n,l){return '<div class="stat"><b>'+n+'</b><span>'+l+'</span></div>'}
+function card(e){
+  const ns=notesFor(e.id), cq=curQ();
+  // last 4 quarters as "laps"
+  const laps=[];let y=cq.y,q=cq.q;
+  for(let i=0;i<4;i++){laps.unshift(y*10+q);q--;if(!q){q=4;y--;}}
+  const keys=new Set(ns.map(n=>quarterOf(n.date).key));
+  const last=ns[0];
+  const stale=!last||daysSince(last.date)>45;
+  return '<button class="emp" data-id="'+esc(e.id)+'">'+
+    '<div class="emp-head">'+ava(e)+
+    '<div style="min-width:0"><div class="emp-name">'+esc(e.name)+(e.example?' <span class="example">דוגמה</span>':'')+'</div>'+
+    '<div class="emp-role">'+esc([e.role,e.team].filter(Boolean).join(" · ")||"ללא תפקיד")+'</div></div></div>'+
+    '<div class="emp-meta"><span'+(stale?' class="stale"':'')+'>'+
+      (last?'עדכון אחרון '+fmtDate(last.date):'עוד לא נרשמו נקודות')+'</span>'+
+    '<span class="laps" title="נקודות ב-4 הרבעונים האחרונים">'+laps.map(k=>'<i class="'+(keys.has(k)?'on':'')+'"></i>').join("")+'</span></div>'+
+  '</button>';
+}
+
+function pstat(v,l,hl){return '<div class="pstat'+(hl?' hl':'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
+function noteMeta(n){
+  return '<span class="tag" data-c="'+esc(n.cat)+'">'+esc(CATS[n.cat]||"כללי")+'</span>'+
+    (n.cat==="goal"?'<span class="gs" data-s="'+gsOf(n)+'">'+GS[gsOf(n)]+'</span>':'')+
+    '<span>'+fmtDate(n.date)+'</span>'+(n.authorUser?'<span>· <bdi dir="ltr">'+esc(n.authorUser)+'</bdi></span>':'');
+}
+function renderEmp(e){
+  ui.etab=ui.etab||"timeline";
+  const all=notesFor(e.id), ck=curQ().key, first=e.name.split(" ")[0];
+  const goalsAll=all.filter(n=>n.cat==="goal");
+  const openG=goalsAll.filter(n=>gsOf(n)==="open").sort((a,b)=>a.date.localeCompare(b.date));
+  const closedG=goalsAll.filter(n=>gsOf(n)!=="open");
+  const thisQ=all.filter(n=>quarterOf(n.date).key===ck).length;
+
+  let html='<div class="emp-wrap">'+crumbs([{label:"בית",to:"home"},{label:"מציאת עובד",to:"find"},{label:e.name}])+
+    '<section class="phead"><div class="phead-top">'+ava(e)+
+    '<div class="pmain"><h1>'+esc(e.name)+(e.example?' <span class="example">דוגמה</span>':'')+'</h1><div class="sub">'+
+      (e.role?'<span>'+esc(e.role)+'</span>':'')+(e.team?'<span>'+esc(e.team)+'</span>':'')+(e.start?'<span>בארגון מאז '+fmtDate(e.start)+'</span>':'')+
+      (!e.role&&!e.team&&!e.start?'<span>לא הוזנו פרטים</span>':'')+'</div></div>'+
+    '<div class="pacts"><button class="btn primary" id="sumBtn">סיכום רבעון</button>'+(canWrite?'<button class="btn" id="editEmp">עריכת פרטים</button>':'')+'</div></div>'+
+    '<div class="pstats">'+pstat(all.length,"נקודות בסך הכול")+pstat(thisQ,"ברבעון הנוכחי")+pstat(openG.length,"יעדים פתוחים",openG.length>0)+pstat(all.length?fmtDate(all[0].date):"—","עדכון אחרון")+'</div></section>'+
+    '<div class="tabs" role="tablist">'+
+      '<button class="tab" role="tab" data-tab="timeline" aria-selected="'+(ui.etab==="timeline")+'">ציר זמן<span class="cnt">'+all.length+'</span></button>'+
+      '<button class="tab" role="tab" data-tab="goals" aria-selected="'+(ui.etab==="goals")+'">יעדים<span class="cnt">'+goalsAll.length+'</span></button>'+
+    '</div>';
+
+  if(ui.etab==="goals"){
+    if(!goalsAll.length){
+      html+='<div class="empty"><h2>עוד לא הוגדרו יעדים</h2><p>יעד שתרשום על '+esc(first)+' יופיע כאן, ותוכל לסמן אותו כהושג או לא הושג לקראת הפגישה הבאה.</p>'+
+        (canWrite?'<div class="row"><button class="btn primary" id="addGoal"><span class="plus">+</span> הוספת יעד</button></div>':'')+'</div>';
+    } else {
+      const gi=n=>{const old=gsOf(n)==="open"&&quarterOf(n.date).key<ck;
+        return '<div class="gitem" data-s="'+gsOf(n)+'"><p class="note-text">'+esc(n.text)+'</p><div class="meta"><span>נקבע ב-'+fmtDate(n.date)+'</span>'+
+          (n.authorUser?'<span>· <bdi dir="ltr">'+esc(n.authorUser)+'</bdi></span>':'')+(old?'<span class="ask" style="color:var(--c-goal);font-weight:700">מרבעון קודם · מה קרה איתו?</span>':'')+goalBtns(n)+'</div></div>'};
+      html+='<div class="gsec"><h3>פתוחים<span>'+openG.length+'</span></h3>'+(openG.length?'<div class="glist">'+openG.map(gi).join("")+'</div>':'<p class="hint">אין יעדים פתוחים כרגע.</p>')+'</div>';
+      if(closedG.length) html+='<div class="gsec"><h3>הסתיימו<span>'+closedG.length+'</span></h3><div class="glist">'+closedG.map(gi).join("")+'</div></div>';
+      if(canWrite) html+='<button class="btn" id="addGoal"><span class="plus">+</span> הוספת יעד</button>';
+    }
+  } else {
+    if(canWrite){
+      if(!ui.composeOpen){
+        html+='<button class="qc-btn" id="qcOpen"><i aria-hidden="true">+</i>רישום נקודה חדשה על '+esc(first)+'…</button>';
+      } else {
+        html+='<section class="qc" aria-label="רישום נקודה חדשה">'+
+          '<div class="cats" role="group" aria-label="סוג הנקודה">'+Object.keys(CATS).map(c=>'<button class="chip" data-c="'+c+'" data-compose="'+c+'" aria-pressed="'+(ui.composeCat===c)+'">'+CATS[c]+'</button>').join("")+'</div>'+
+          '<textarea class="inp" id="noteText" aria-label="תוכן הנקודה" placeholder="מה תרצה לזכור על '+esc(first)+'?">'+esc(ui.composeText)+'</textarea>'+
+          '<div class="qc-row"><label class="f">תאריך<input class="inp" id="noteDate" type="date" value="'+esc(ui.composeDate)+'"></label>'+
+          '<div class="btns"><button class="btn ghost" id="qcCancel">ביטול</button><button class="btn primary" id="saveNote">שמירת הנקודה</button></div></div></section>';
+      }
+    }
+    if(!all.length){
+      html+='<div class="empty"><h2>הדף עוד ריק</h2><p>רשום את הנקודה הראשונה על '+esc(first)+'. לקראת הפגישה הרבעונית כל מה שנרשם יחכה כאן, מסודר לפי רבעונים.</p></div>';
+    } else {
+      const list=ui.filter==="all"?all:all.filter(n=>n.cat===ui.filter);
+      html+='<div class="filters" role="group" aria-label="סינון לפי סוג">'+
+        '<button class="chip" data-c="all" data-filter="all" aria-pressed="'+(ui.filter==="all")+'">הכול</button>'+
+        Object.keys(CATS).map(c=>{const k=all.filter(n=>n.cat===c).length;return k?'<button class="chip" data-c="'+c+'" data-filter="'+c+'" aria-pressed="'+(ui.filter===c)+'">'+CATS[c]+' ('+k+')</button>':''}).join("")+'</div>';
+      if(!list.length) html+='<p class="hint">אין נקודות מהסוג הזה.</p>';
+      const groups=[];
+      list.forEach(n=>{const q=quarterOf(n.date);let g=groups.find(x=>x.key===q.key);if(!g){g={key:q.key,q,items:[]};groups.push(g)}g.items.push(n)});
+      groups.forEach(g=>{
+        html+='<div class="quarter"><div class="q-label"><b>'+qName(g.q)+'</b><span>'+g.items.length+' נקודות</span></div><div class="notes">'+
+          g.items.map(n=>'<article class="note" data-c="'+esc(n.cat)+'"'+(n.cat==="goal"?' data-s="'+gsOf(n)+'"':'')+'><div class="note-top">'+noteMeta(n)+
+            (canWrite?'<span class="note-actions"><button class="btn ghost" data-edit="'+esc(n.id)+'">עריכה</button><button class="btn ghost danger" data-del="'+esc(n.id)+'">מחיקה</button></span>':'')+
+            '</div><p class="note-text">'+esc(n.text)+'</p></article>').join("")+'</div></div>';
+      });
+    }
+  }
+  html+='</div>';
+  app.innerHTML=html;
+
+  bindCrumbs();
+  document.getElementById("sumBtn").onclick=()=>{ui.sumQ=null;go("sum",e.id)};
+  const ed=document.getElementById("editEmp"); if(ed) ed.onclick=()=>empModal(e);
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ui.etab=b.dataset.tab;renderEmp(e)});
+  app.querySelectorAll("#addGoal").forEach(b=>b.onclick=()=>{ui.etab="timeline";ui.composeOpen=true;ui.composeCat="goal";renderEmp(e);const t=document.getElementById("noteText");if(t)t.focus()});
+  const qo=document.getElementById("qcOpen"); if(qo) qo.onclick=()=>{ui.composeOpen=true;renderEmp(e);const t=document.getElementById("noteText");if(t)t.focus()};
+  const qx=document.getElementById("qcCancel"); if(qx) qx.onclick=()=>{ui.composeOpen=false;ui.composeText="";ui.composeDate=today();renderEmp(e)};
+  bindGoalBtns();
+  app.querySelectorAll("[data-compose]").forEach(b=>b.onclick=()=>{ui.composeCat=b.dataset.compose;app.querySelectorAll("[data-compose]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  app.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{ui.filter=b.dataset.filter;renderEmp(e)});
+  const ta=document.getElementById("noteText"); if(ta) ta.oninput=()=>ui.composeText=ta.value;
+  const dt=document.getElementById("noteDate"); if(dt) dt.onchange=()=>ui.composeDate=dt.value||today();
+  const sv=document.getElementById("saveNote"); if(sv) sv.onclick=()=>saveNote(e,sv);
+  app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>noteModal(notes.find(n=>n.id===b.dataset.edit)));
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>confirmModal("למחוק את הנקודה?","הנקודה תימחק לצמיתות.","מחיקה",()=>col.doc(b.dataset.del).delete().then(()=>toast("הנקודה נמחקה"))));
+}
+
+/* ---------- goals ---------- */
+function goalBtns(n){
+  if(!canWrite) return '<span class="gs" data-s="'+gsOf(n)+'">'+GS[gsOf(n)]+'</span>';
+  const s=gsOf(n);
+  return '<span class="gbtns">'+(s==="open"
+    ? '<button class="btn" data-gs="'+esc(n.id)+'" data-to="done">✓ הושג</button><button class="btn ghost" data-gs="'+esc(n.id)+'" data-to="missed">לא הושג</button>'
+    : '<button class="btn ghost" data-gs="'+esc(n.id)+'" data-to="open">החזרה לפתוח</button>')+'</span>';
+}
+function bindGoalBtns(){
+  app.querySelectorAll("[data-gs]").forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation(); b.disabled=true;
+    const to=b.dataset.to;
+    write(()=>col.doc(b.dataset.gs).update({status:to,statusAt:Date.now(),statusBy:authed}),to==="done"?"כל הכבוד! היעד סומן כהושג":to==="missed"?"היעד סומן כלא הושג":"היעד נפתח מחדש");
+  });
+}
+
+/* ---------- quarterly summary ---------- */
+const SUM_ORDER=["strength","win","improve","general"];
+function sumData(e,key){
+  const all=notesFor(e.id);
+  const inQ=all.filter(n=>quarterOf(n.date).key===key);
+  const by={};SUM_ORDER.forEach(c=>by[c]=inQ.filter(n=>n.cat===c));
+  const goalsQ=inQ.filter(n=>n.cat==="goal");
+  const carry=all.filter(n=>n.cat==="goal"&&gsOf(n)==="open"&&quarterOf(n.date).key<key);
+  return {inQ,by,goalsQ,carry};
+}
+function keyToQ(k){return {y:Math.floor(k/10),q:k%10,key:k}}
+function sumText(e,key){
+  const d=sumData(e,key),q=keyToQ(key);
+  let t="סיכום "+qName(q)+" – "+e.name+"\n"+[e.role,e.team].filter(Boolean).join(" · ")+"\n\n";
+  SUM_ORDER.forEach(c=>{if(!d.by[c].length)return;
+    t+=(c==="strength"?"חוזקות":c==="win"?"הישגים":c==="improve"?"נקודות לשיפור":"הערות כלליות")+":\n";
+    d.by[c].slice().reverse().forEach(n=>t+="• "+n.text+" ("+fmtDate(n.date)+")\n");t+="\n";});
+  if(d.goalsQ.length){t+="יעדים שנקבעו ברבעון:\n";d.goalsQ.slice().reverse().forEach(n=>t+="• "+n.text+" – "+GS[gsOf(n)]+"\n");t+="\n";}
+  if(d.carry.length){t+="יעדים פתוחים מרבעונים קודמים:\n";d.carry.forEach(n=>t+="• "+n.text+" (נקבע ב-"+fmtDate(n.date)+")\n");t+="\n";}
+  if(!d.inQ.length&&!d.carry.length) t+="לא נרשמו נקודות ברבעון הזה.\n";
+  return t.trim();
+}
+const MONTHS=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+function hashStr(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function sumSig(d){return hashStr(d.inQ.concat(d.carry).map(n=>n.id+":"+n.text+":"+n.cat+":"+gsOf(n)+":"+n.date).sort().join("|"))}
+function assessment(e,key){
+  const d=sumData(e,key),q=keyToQ(key);
+  const cnt={};Object.keys(CATS).forEach(c=>cnt[c]=d.inQ.filter(n=>n.cat===c).length);
+  const pos=cnt.strength+cnt.win,neg=cnt.improve;
+  const goals=d.goalsQ.concat(d.carry);
+  const gc={done:goals.filter(n=>gsOf(n)==="done").length,missed:goals.filter(n=>gsOf(n)==="missed").length,open:goals.filter(n=>gsOf(n)==="open").length};
+  const m0=(q.q-1)*3;const months=[0,1,2].map(i=>({name:MONTHS[m0+i],n:d.inQ.filter(n=>+n.date.split("-")[1]===m0+i+1).length}));
+  const active=months.filter(m=>m.n).length;
+  const writers=[...new Set(d.inQ.map(n=>n.authorUser).filter(Boolean))];
+  let tone,lines=[];
+  if(!d.inQ.length){tone="אין מספיק מידע לרבעון הזה"}
+  else if(pos&&pos>=neg*2) tone="תמונה חיובית ברובה";
+  else if(neg&&neg>pos*1.5) tone="דגש על נקודות לשיפור";
+  else tone="תמונה מאוזנת";
+  if(d.inQ.length){
+    lines.push(pos+" נקודות חיוביות (חוזקות והישגים) מול "+neg+" נקודות לשיפור.");
+    lines.push(active===3?"התיעוד רציף לאורך כל שלושת החודשים.":active===2?"נקודות נרשמו בשניים משלושת החודשים.":"כל הנקודות נרשמו בחודש אחד. כדאי לתעד באופן רציף יותר.");
+    if(writers.length) lines.push(writers.length===1?"כל הנקודות נכתבו על ידי מנהל אחד.":"נקודות נכתבו על ידי "+writers.length+" מנהלים שונים.");
+  }
+  if(goals.length) lines.push(gc.done+" מתוך "+goals.length+" יעדים הושגו"+(gc.open?", "+gc.open+" עדיין פתוחים":"")+".");
+  else if(d.inQ.length) lines.push("לא הוגדרו יעדים לרבעון הזה.");
+  return {d,cnt,gc,goals,months,tone,lines};
+}
+function aiFormat(t){
+  const out=[];let ul=null;
+  t.replace(/\*\*/g,"").split("\n").forEach(raw=>{
+    const l=raw.trim();
+    if(/^[-•*]\s+/.test(l)){if(!ul){ul=[];}ul.push('<li>'+esc(l.replace(/^[-•*]\s+/,""))+'</li>');return}
+    if(ul){out.push('<ul>'+ul.join("")+'</ul>');ul=null}
+    if(!l) return;
+    if(/^#{1,4}\s+/.test(l)) out.push('<h3>'+esc(l.replace(/^#{1,4}\s+/,""))+'</h3>');
+    else out.push('<p>'+esc(l)+'</p>');
+  });
+  if(ul) out.push('<ul>'+ul.join("")+'</ul>');
+  return out.join("");
+}
+function aiPrompt(e,key){
+  const d=sumData(e,key),q=keyToQ(key);
+  const line=n=>"- ["+fmtDate(n.date)+"] "+n.text.replace(/\s+/g," ").trim()+(n.authorUser?" (נכתב ע\"י "+n.authorUser+")":"");
+  let data="עובד/ת: "+e.name+"\nתפקיד: "+(e.role||"לא צוין")+"\nצוות/סניף: "+(e.team||"לא צוין")+(e.start?"\nבארגון מאז: "+fmtDate(e.start):"")+"\nתקופה: "+qName(q)+"\n\n";
+  const titles={strength:"חוזקות",win:"הישגים",improve:"נקודות לשיפור",general:"הערות כלליות"};
+  ["strength","win","improve","general"].forEach(c=>{const l=d.by[c];data+=titles[c]+":\n"+(l.length?l.slice().reverse().map(line).join("\n"):"- (לא נרשם)")+"\n\n"});
+  data+="יעדים שנקבעו ברבעון:\n"+(d.goalsQ.length?d.goalsQ.slice().reverse().map(n=>line(n)+" | סטטוס: "+GS[gsOf(n)]).join("\n"):"- (לא נקבעו)")+"\n\n";
+  data+="יעדים פתוחים מרבעונים קודמים:\n"+(d.carry.length?d.carry.map(n=>line(n)+" | סטטוס: פתוח").join("\n"):"- (אין)")+"\n";
+  return "את/ה יועץ/ת פיתוח ארגוני בתנועת \"חמש אצבעות\", תנועה חינוכית-חברתית שמקדמת מצוינות ערכית, קבוצתיות, נתינה ומנהיגות דרך ספורט.\n"+
+  "לפניך כל מה שמנהלים בארגון רשמו על עובד/ת במהלך רבעון. כתוב/כתבי דוח סיכום רבעוני מפורט בעברית, שישמש את המנהל בפגישת הפיתוח הרבעונית.\n\n"+
+  "כללים:\n- התבסס/י רק על מה שנכתב. אל תמציא/י עובדות, אירועים או שמות שלא מופיעים בנתונים.\n- הרחב/י והסבר/י: מה כל דפוס אומר על העובד/ת, אילו קשרים יש בין הנקודות, ומה המשמעות להמשך.\n- אם חסר מידע בתחום מסוים, כתוב/כתבי זאת בקצרה במקום להשלים.\n- טון מקצועי, חם ומכבד, בגובה העיניים.\n- השתמש/י בשם הפרטי של העובד/ת. אם המגדר לא ברור מהנתונים, נסח/י בצורה ניטרלית ככל האפשר.\n- פורמט: כותרות בשורה נפרדת שמתחילות ב-\"## \", תבליטים שמתחילים ב-\"- \", ופסקאות רגילות. בלי הדגשות ובלי טבלאות.\n\n"+
+  "מבנה הדוח, בסדר הזה:\n## תמונה כללית\n## חוזקות מרכזיות\n## הישגים\n## נקודות לשיפור\n## מעקב יעדים\n## נושאים לשיחה בפגישה הרבעונית\n## הצעות ליעדים לרבעון הבא\n\n"+
+  "הנתונים:\n\n"+data;
+}
+function aiErrText(c){
+  if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"||c==="capability_removed") return "אין אפשרות להשתמש ב-Claude מהעמוד הזה בחשבון שלך.";
+  if(c==="rate_limited") return "הגעת למגבלת השימוש ב-Claude. נסה שוב מאוחר יותר.";
+  if(c==="session_expired") return "צריך להתחבר מחדש ל-Claude ולנסות שוב.";
+  if(c==="refused") return "Claude לא הצליח לכתוב דוח על הנתונים האלה.";
+  return "הדוח לא נוצר בגלל תקלה זמנית. נסה שוב.";
+}
+async function runAi(e,key){
+  if(!sampler||ai.running) return;
+  const d=sumData(e,key);const sig=sumSig(d);const cnt=d.inQ.length+d.carry.length;
+  ai={running:true,text:"",ctl:new AbortController(),empId:e.id,key,err:""};
+  render();
+  try{
+    const r=await sampler(aiPrompt(e,key),{signal:ai.ctl.signal,cache:false,onText:({text})=>{ai.text=text;const el=document.getElementById("aiText");if(el)el.innerHTML=aiFormat(text);else if(view.page==="sum")render()}});
+    ai.text=r.text;ai.running=false;
+    await write(()=>col.doc("rep-"+e.id+"-"+key).set({type:"report",employeeId:e.id,qkey:key,text:r.text,createdAt:Date.now(),authorUser:authed,sig,notesCount:cnt,truncated:!!r.truncated}),"הדוח נוצר ונשמר");
+  }catch(err){
+    ai.running=false;
+    if(err&&err.code==="cancelled"){ai.err="";}
+    else{ai.err=aiErrText(err&&err.code);if(err&&(err.code==="not_granted"||err.code==="sampling_disabled"))sampler=null;}
+  }
+  ai.text="";render();
+}
+function renderSum(e){
+  const all=notesFor(e.id), ck=curQ().key;
+  const keys=[...new Set([ck,...all.map(n=>quarterOf(n.date).key)])].sort((a,b)=>b-a).slice(0,8);
+  if(!ui.sumQ||!keys.includes(ui.sumQ)){
+    ui.sumQ = all.some(n=>quarterOf(n.date).key===ck) ? ck : (keys.find(k=>all.some(n=>quarterOf(n.date).key===k))||ck);
+  }
+  const key=ui.sumQ, q=keyToQ(key), A=assessment(e,key), d=A.d, first=e.name.split(" ")[0];
+  const titles={strength:"חוזקות",win:"הישגים",improve:"נקודות לשיפור",general:"הערות כלליות"};
+  let html='<div class="emp-wrap">'+crumbs([{label:"בית",to:"home"},{label:"מציאת עובד",to:"find"},{label:e.name,to:"emp:"+e.id},{label:"סיכום רבעון"}])+
+    '<section class="sum-head"><div><span class="qtag">'+esc(qName(q))+'</span><h1>סיכום רבעון · '+esc(e.name)+'</h1>'+
+    '<p>'+d.inQ.length+' נקודות ברבעון'+(d.carry.length?' · '+d.carry.length+' יעדים פתוחים מרבעונים קודמים':'')+'</p></div>'+
+    '<button class="btn" id="copySum">העתקת הנקודות</button></section>'+
+    '<div class="qpick" role="group" aria-label="בחירת רבעון">'+keys.map(k=>'<button class="chip" data-c="all" data-q="'+k+'" aria-pressed="'+(k===key)+'">'+qName(keyToQ(k))+'</button>').join("")+'</div>';
+
+  if(!d.inQ.length&&!d.carry.length){
+    html+='<div class="empty"><h2>אין מה לסכם ברבעון הזה</h2><p>לא נרשמו נקודות על '+esc(first)+' ב'+esc(qName(q))+'. בחר רבעון אחר או חזור לדף העובד כדי לרשום.</p></div></div>';
+    app.innerHTML=html;bindSum(e,key);return;
+  }
+
+  // overall assessment
+  const tot=d.inQ.length||1, maxM=Math.max(1,...A.months.map(m=>m.n));
+  html+='<section class="sblock"><h2>הערכה כוללת</h2><div class="assess">'+
+    '<div class="acard verdict"><div><span class="vt">על סמך '+d.inQ.length+' נקודות שנרשמו ב'+esc(qName(q))+'</span><b>'+esc(A.tone)+'</b></div><ul>'+A.lines.map(l=>'<li>'+esc(l)+'</li>').join("")+'</ul></div>'+
+    '<div class="acard">'+
+      '<div><div class="alabel"><span>הרכב הנקודות</span></div><div class="mix">'+Object.keys(CATS).filter(c=>A.cnt[c]).map(c=>'<i data-c="'+c+'" style="width:'+(A.cnt[c]/tot*100)+'%" title="'+CATS[c]+': '+A.cnt[c]+'"></i>').join("")+'</div>'+
+      '<div class="legend">'+Object.keys(CATS).filter(c=>A.cnt[c]).map(c=>'<span style="--dot:var(--c-'+c+')">'+CATS[c]+' '+A.cnt[c]+'</span>').join("")+'</div></div>'+
+      '<div><div class="alabel"><span>תיעוד לפי חודש</span></div><div class="months">'+A.months.map(m=>'<div class="mon"><b>'+m.n+'</b><div class="bar'+(m.n?'':' zero')+'" style="height:'+(m.n?Math.max(8,m.n/maxM*60):3)+'px"></div><span>'+m.name+'</span></div>').join("")+'</div></div>'+
+      (A.goals.length?'<div><div class="alabel"><span>התקדמות ביעדים</span><span>'+A.gc.done+'/'+A.goals.length+' הושגו</span></div><div class="mix">'+["done","missed","open"].filter(k=>A.gc[k]).map(k=>'<i data-s="'+k+'" style="width:'+(A.gc[k]/A.goals.length*100)+'%"></i>').join("")+'</div>'+
+        '<div class="legend">'+(A.gc.done?'<span style="--dot:var(--c-strength)">הושגו '+A.gc.done+'</span>':'')+(A.gc.missed?'<span style="--dot:var(--c-improve)">לא הושגו '+A.gc.missed+'</span>':'')+(A.gc.open?'<span style="--dot:var(--c-goal)">פתוחים '+A.gc.open+'</span>':'')+'</div></div>':'')+
+    '</div></div></section>';
+
+  // AI report
+  const saved=reports.find(r=>r.employeeId===e.id&&r.qkey===key);
+  const mine=ai.empId===e.id&&ai.key===key;
+  const running=mine&&ai.running;
+  const canAi=!!sampler&&canWrite;
+  html+='<section class="sblock"><div class="ai"><div class="ai-h"><div><h2>סיכום אוטומטי</h2><p>Claude קורא את כל מה שנכתב ברבעון וכותב דוח מפורט לפגישה</p></div><div class="btns">'+
+    (running?'<button class="btn bar" id="aiStop">עצירה</button>':
+      (canAi?'<button class="btn primary" id="aiRun">'+(saved?'יצירה מחדש':'יצירת סיכום אוטומטי')+'</button>':''))+
+    (saved&&!running?'<button class="btn bar" id="aiCopy">העתקת הדוח</button>':'')+'</div></div>';
+  if(running){
+    html+=ai.text?'<div class="ai-body" id="aiText">'+aiFormat(ai.text)+'</div>':'<div class="thinking" id="aiText"><i></i>Claude קורא את הנקודות וכותב את הדוח. זה יכול לקחת עד דקה.</div>';
+  } else if(saved){
+    if(saved.sig!==sumSig(d)) html+='<div class="ai-warn">נוספו או שונו נקודות מאז שהדוח נוצר. כדאי ליצור אותו מחדש.</div>';
+    html+='<div class="ai-body">'+aiFormat(saved.text)+'</div><div class="ai-meta"><span>נוצר ב-'+new Date(saved.createdAt).toLocaleDateString("he-IL")+(saved.authorUser?' ע״י <bdi dir="ltr">'+esc(saved.authorUser)+'</bdi>':'')+' · על בסיס '+(saved.notesCount||0)+' נקודות</span><span>הדוח נכתב על ידי AI. כדאי לקרוא אותו לפני הפגישה.</span></div>';
+  } else {
+    html+='<div class="ai-empty"><b style="color:var(--ink)">עוד לא נוצר דוח לרבעון הזה</b><span>'+
+      (canAi?'לחיצה על "יצירת סיכום אוטומטי" תיצור דוח עם תמונה כללית, חוזקות, הישגים, נקודות לשיפור, מעקב יעדים, נושאים לשיחה והצעות ליעדים לרבעון הבא. הדוח יישמר כאן לכל המנהלים.':
+       !samplerReady?'בודק אם אפשר להשתמש ב-Claude מהעמוד…':!canWrite?'כדי ליצור דוח צריך הרשאת עריכה.':'הסיכום האוטומטי עוד לא מחובר בגרסת האתר. דוחות שנוצרו קודם מופיעים כאן.')+'</span></div>';
+  }
+  if(mine&&ai.err) html+='<div class="ai-warn" style="margin-bottom:16px" role="alert">'+esc(ai.err)+'</div>';
+  html+='</div></section>';
+
+  // what was written
+  html+='<section class="sblock"><h2>מה נכתב ברבעון</h2><div class="sum-grid">';
+  ["strength","win","improve","general"].forEach(c=>{if(!d.by[c].length)return;
+    html+='<section class="sec" data-c="'+c+'"><h2>'+titles[c]+'<span>'+d.by[c].length+'</span></h2><ul>'+
+      d.by[c].slice().reverse().map(n=>'<li>'+esc(n.text)+'<small>'+fmtDate(n.date)+(n.authorUser?' · '+esc(n.authorUser):'')+'</small></li>').join("")+'</ul></section>';});
+  if(d.goalsQ.length||d.carry.length){
+    html+='<section class="sec wide" data-c="goal"><h2>יעדים<span>'+(d.goalsQ.length+d.carry.length)+'</span></h2>';
+    const row=n=>'<div class="grow" style="background:var(--bg)"><p class="note-text">'+esc(n.text)+'</p><div class="meta"><span>נקבע ב-'+fmtDate(n.date)+'</span>'+goalBtns(n)+'</div></div>';
+    if(d.carry.length) html+='<p class="hint" style="margin-bottom:8px"><b style="color:var(--c-goal)">פתוחים מרבעונים קודמים · כדאי לעבור עליהם בפגישה</b></p><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">'+d.carry.map(row).join("")+'</div>';
+    if(d.goalsQ.length) html+='<p class="hint" style="margin-bottom:8px">נקבעו ברבעון הזה</p><div style="display:flex;flex-direction:column;gap:8px">'+d.goalsQ.slice().reverse().map(row).join("")+'</div>';
+    html+='</section>';
+  }
+  html+='</div></section></div>';
+  app.innerHTML=html;
+  bindSum(e,key);
+  const run=document.getElementById("aiRun"); if(run) run.onclick=()=>runAi(e,key);
+  const stop=document.getElementById("aiStop"); if(stop) stop.onclick=()=>{if(ai.ctl)ai.ctl.abort()};
+  const cp=document.getElementById("aiCopy"); if(cp) cp.onclick=async()=>{const t="דוח רבעוני – "+e.name+" – "+qName(q)+"\n\n"+saved.text.replace(/\*\*/g,"");try{await navigator.clipboard.writeText(t);toast("הדוח הועתק")}catch(err){textModal(t)}};
+}
+function bindSum(e,key){
+  bindCrumbs();
+  app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ui.sumQ=+b.dataset.q;renderSum(e)});
+  document.getElementById("copySum").onclick=async()=>{
+    try{await navigator.clipboard.writeText(sumText(e,key));toast("הנקודות הועתקו. אפשר להדביק במייל או במסמך")}
+    catch(err){textModal(sumText(e,key))}
+  };
+  bindGoalBtns();
+}
+function textModal(t){
+  openModal('<h2>הסיכום</h2><p class="hint">ההעתקה האוטומטית לא עבדה כאן. סמן את הטקסט והעתק ידנית.</p><textarea class="inp" style="min-height:260px" readonly>'+esc(t)+'</textarea><div class="row"><button class="btn primary" id="t_close">סגירה</button></div>',
+    ov=>{ov.querySelector("#t_close").onclick=closeModal;const ta=ov.querySelector("textarea");setTimeout(()=>ta.select(),0)});
+}
+
+/* ---------- actions ---------- */
+async function write(fn,okMsg){
+  try{await fn(); if(okMsg) toast(okMsg); return true;}
+  catch(err){
+    if(err&&(err.code==="invalid_argument"||err.code==="permission-denied")){toast("אין לך הרשאה לשמור כאן")}
+    else if(err&&(err.code==="quota_exceeded"||err.code==="resource-exhausted")) toast("הגעת למגבלת האחסון. מחק נקודות ישנות כדי לפנות מקום.");
+    else toast("השמירה לא הצליחה, נסה שוב");
+    return false;
+  }
+}
+async function saveNote(e,btn){
+  const text=ui.composeText.trim();
+  if(!text){toast("כתוב משהו לפני השמירה");document.getElementById("noteText").focus();return}
+  btn.disabled=true;
+  const ok=await write(()=>col.add({type:"note",employeeId:e.id,text,cat:ui.composeCat,date:ui.composeDate||today(),createdAt:Date.now(),authorUser:authed,authorId:uid,...(ui.composeCat==="goal"?{status:"open"}:{})}),"הנקודה נשמרה");
+  btn.disabled=false;
+  if(ok){ui.composeText="";ui.composeDate=today();ui.composeOpen=false;if(view.page==="emp")render();}
+}
+async function addSample(){
+  const ref=col.doc();
+  const ok=await write(()=>ref.set({type:"employee",name:"נועה לוי",role:"רכזת סניף",team:"מחוז מרכז",start:"2025-09-01",example:true,createdAt:Date.now(),createdBy:authed}));
+  if(!ok) return;
+  const base=[
+    ["strength","מובילה את צוות המאמנים בביטחון. המדריכים פונים אליה עם שאלות גם מחוץ לשעות הפעילות.","2026-02-12"],
+    ["improve","לעבוד על האצלת סמכויות: לוקחת על עצמה משימות שאפשר להעביר למאמנים הצעירים.","2026-05-20"],
+    ["win","הפעילות לזכר הנופלים בסניף יצאה מצוין, כולל הגעה של ההורים. משוב חיובי מהמחוז.","2026-08-03"],
+    ["goal","לקראת רבעון 1: להכשיר מאמן אחד שיוכל להחליף אותה בניהול הסניף.","2026-10-28"]
+  ];
+  for(const [cat,text,date] of base){await col.add({type:"note",employeeId:ref.id,text:text+" (דוגמה)",cat,date,example:true,createdAt:Date.now(),authorUser:authed})}
+  toast("נוסף עובד לדוגמה. אפשר למחוק אותו בכל רגע");
+}
+
+/* ---------- modals ---------- */
+function closeModal(){modalRoot.innerHTML=""}
+function openModal(html,bind){
+  modalRoot.innerHTML='<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  const ov=document.getElementById("ov");
+  ov.onclick=ev=>{if(ev.target===ov)closeModal()};
+  ov.onkeydown=ev=>{if(ev.key==="Escape")closeModal()};
+  bind(ov);
+  const f=ov.querySelector("input,textarea,button");if(f)f.focus();
+}
+function empModal(e){
+  const isNew=!e; e=e||{};
+  let photoBlob=null, photoRemoved=false;
+  const canPhoto=true;
+  openModal('<h2>'+(isNew?'הוספת עובד':'עריכת פרטי עובד')+'</h2>'+
+    (canPhoto?'<div class="photo-pick"><span id="m_pv">'+ava(e)+'</span><div class="pbtns"><label class="btn" for="m_photo">'+(e.photoData?'החלפת תמונה':'הוספת תמונה')+'</label><input type="file" id="m_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/*">'+
+      '<button class="btn ghost" id="m_rmphoto"'+(e.photoData?'':' hidden')+'>הסרת תמונה</button><span class="hint">לא חובה. JPG או PNG</span></div></div>':'')+
+    '<label class="f">שם מלא<input class="inp" id="m_name" value="'+esc(e.name)+'" autocomplete="off"></label>'+
+    '<div class="grid2"><label class="f">תפקיד<input class="inp" id="m_role" value="'+esc(e.role)+'"></label>'+
+    '<label class="f">צוות / סניף<input class="inp" id="m_team" value="'+esc(e.team)+'"></label></div>'+
+    '<label class="f">תאריך תחילת עבודה (לא חובה)<input class="inp" id="m_start" type="date" value="'+esc(e.start)+'"></label>'+
+    '<div class="row">'+(isNew?'':'<button class="btn danger" id="m_del" style="margin-inline-end:auto">מחיקת עובד</button>')+
+    '<button class="btn ghost" id="m_cancel">ביטול</button><button class="btn primary" id="m_save">'+(isNew?'הוספה':'שמירה')+'</button></div>',
+  ov=>{
+    ov.querySelector("#m_cancel").onclick=closeModal;
+    const pf=ov.querySelector("#m_photo"),pv=ov.querySelector("#m_pv"),rm=ov.querySelector("#m_rmphoto");
+    if(pf) pf.onchange=async()=>{
+      const f=pf.files&&pf.files[0];if(!f)return;
+      try{photoBlob=await shrinkImage(f);photoRemoved=false;
+        pv.innerHTML='<span class="ava"><img src="'+photoBlob+'" alt=""></span>';rm.hidden=false;}
+      catch(err){toast("לא הצלחנו לקרוא את התמונה. נסה קובץ JPG או PNG")}
+    };
+    if(rm) rm.onclick=()=>{photoBlob=null;photoRemoved=true;pv.innerHTML=ava({name:ov.querySelector("#m_name").value||e.name||""});rm.hidden=true;if(pf)pf.value=""};
+    ov.querySelector("#m_save").onclick=async()=>{
+      const saveBtn=ov.querySelector("#m_save");
+      const name=ov.querySelector("#m_name").value.trim();
+      if(!name){toast("צריך למלא שם");ov.querySelector("#m_name").focus();return}
+      const data={name,role:ov.querySelector("#m_role").value.trim(),team:ov.querySelector("#m_team").value.trim(),start:ov.querySelector("#m_start").value};
+      if(photoBlob) data.photoData=photoBlob;
+      else if(photoRemoved) data.photoData="";
+      if(isNew){
+        const ref=col.doc();
+        if(await write(()=>ref.set({type:"employee",...data,createdAt:Date.now(),createdBy:authed}),"העובד נוסף")){closeModal();go("emp",ref.id)}
+      } else if(await write(()=>col.doc(e.id).update(data),"הפרטים עודכנו")) closeModal();
+    };
+    const d=ov.querySelector("#m_del");
+    if(d) d.onclick=()=>confirmModal("למחוק את "+e.name+"?","העובד וכל "+notesFor(e.id).length+" הנקודות שנרשמו עליו יימחקו לצמיתות.","מחיקה לצמיתות",async()=>{
+      for(const n of notesFor(e.id)) await col.doc(n.id).delete();
+      await col.doc(e.id).delete(); toast("העובד נמחק"); go("find");
+    });
+  });
+}
+function noteModal(n){
+  if(!n) return;
+  let cat=n.cat;
+  openModal('<h2>עריכת נקודה</h2><div class="cats">'+Object.keys(CATS).map(c=>'<button class="chip" data-c="'+c+'" data-mc="'+c+'" aria-pressed="'+(c===cat)+'">'+CATS[c]+'</button>').join("")+'</div>'+
+    '<label class="f">טקסט<textarea class="inp" id="m_text">'+esc(n.text)+'</textarea></label>'+
+    '<label class="f">תאריך<input class="inp" id="m_date" type="date" value="'+esc(n.date)+'"></label>'+
+    '<div class="row"><button class="btn ghost" id="m_cancel">ביטול</button><button class="btn primary" id="m_save">שמירה</button></div>',
+  ov=>{
+    ov.querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>{cat=b.dataset.mc;ov.querySelectorAll("[data-mc]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    ov.querySelector("#m_cancel").onclick=closeModal;
+    ov.querySelector("#m_save").onclick=async()=>{
+      const text=ov.querySelector("#m_text").value.trim(); if(!text){toast("הנקודה ריקה");return}
+      if(await write(()=>col.doc(n.id).update({text,cat,date:ov.querySelector("#m_date").value||n.date}),"הנקודה עודכנה")) closeModal();
+    };
+  });
+}
+function usersModal(){
+  const list=Object.keys(usersCfg).sort();
+  openModal('<h2>ניהול משתמשים</h2><p class="hint">רק משתמשים פעילים ברשימה יכולים להיכנס למערכת.</p>'+
+    '<div class="ulist">'+list.map(u=>{const r=usersCfg[u];return '<div class="urow"><b><bdi dir="ltr">'+esc(u)+'</bdi><span class="dn">'+esc(displayName(u))+(r.role==="admin"?' · מנהל מערכת':'')+(r.active?'':' · <span style="color:var(--danger)">מושבת</span>')+'</span></b>'+
+      '<button class="btn ghost" data-ed="'+esc(u)+'">שם תצוגה</button>'+(u===authed?'':(r.active?'<button class="btn ghost danger" data-off="'+esc(u)+'">השבתה</button>':'<button class="btn ghost" data-on="'+esc(u)+'">החזרת גישה</button>'))+'</div>'}).join("")+'</div>'+
+    '<h2 style="font-size:17px;margin-top:6px" id="u_title">הוספת משתמש</h2>'+
+    '<div class="grid2"><label class="f">שם משתמש<input class="inp ltr" id="u_name" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="first.last"></label>'+
+    '<label class="f">שם לתצוגה<input class="inp" id="u_disp" autocomplete="off" placeholder="השם הפרטי בעברית"></label></div>'+
+    '<label class="f" id="u_passwrap">סיסמה ראשונית (לפחות 8 תווים)<input class="inp ltr" id="u_pass" type="password" autocomplete="new-password"></label>'+
+    '<p class="hint">שלח למשתמש את שם המשתמש והסיסמה. אחרי הכניסה הראשונה הוא יכול להחליף סיסמה בכפתור "החלפת סיסמה".</p>'+
+    '<p class="err" id="u_err"></p>'+
+    '<div class="row"><button class="btn" id="u_import" style="margin-inline-end:auto">ייבוא נתונים</button><button class="btn ghost" id="u_close">סגירה</button><button class="btn primary" id="u_save">שמירה</button></div>',
+  ov=>{
+    const nm=ov.querySelector("#u_name"),ds=ov.querySelector("#u_disp"),pw=ov.querySelector("#u_pass"),er=ov.querySelector("#u_err"),sv=ov.querySelector("#u_save");
+    let editing=null;
+    ov.querySelector("#u_close").onclick=closeModal;
+    ov.querySelector("#u_import").onclick=importModal;
+    ov.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editing=b.dataset.ed;nm.value=editing;nm.readOnly=true;ds.value=usersCfg[editing].display||"";
+      ov.querySelector("#u_passwrap").hidden=true;ov.querySelector("#u_title").textContent="שם תצוגה ל-"+editing;ds.focus()});
+    const setActive=async(u,on)=>{try{await db.doc("users/"+usersCfg[u].uid).update({active:on});usersCfg[u].active=on;toast(on?"הגישה הוחזרה":"המשתמש הושבת");usersModal()}catch(e){toast("הפעולה לא הצליחה")}};
+    ov.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>setActive(b.dataset.off,false));
+    ov.querySelectorAll("[data-on]").forEach(b=>b.onclick=()=>setActive(b.dataset.on,true));
+    sv.onclick=async()=>{
+      er.textContent="";
+      const disp=ds.value.trim().slice(0,40);
+      if(editing){
+        try{await db.doc("users/"+usersCfg[editing].uid).update({display:disp});usersCfg[editing].display=disp;renderTop();toast("שם התצוגה עודכן");usersModal()}catch(e){er.textContent="השמירה לא הצליחה"}
+        return;
+      }
+      const u=nm.value.trim().toLowerCase(),p=pw.value;
+      if(!/^[a-z0-9._-]{3,40}$/.test(u)){er.textContent="שם משתמש: 3 תווים לפחות, אותיות באנגלית, ספרות, נקודה או מקף";return}
+      if(usersCfg[u]){er.textContent="שם המשתמש הזה כבר קיים";return}
+      if(p.length<8){er.textContent="הסיסמה צריכה להכיל לפחות 8 תווים";return}
+      sv.disabled=true;sv.textContent="יוצר…";
+      let helper=null;
+      try{
+        helper=firebase.initializeApp(CFG,"creator-"+Date.now());
+        const cred=await helper.auth().createUserWithEmailAndPassword(toEmail(u),p);
+        const rec={username:u,display:disp,role:"member",active:true,createdAt:Date.now(),createdBy:authed};
+        await db.doc("users/"+cred.user.uid).set(rec);usersCfg[u]={...rec,uid:cred.user.uid};
+        await helper.auth().signOut();
+        toast("המשתמש נוסף");usersModal();
+      }catch(e){er.textContent=authErr(e);sv.disabled=false;sv.textContent="שמירה";}
+      finally{if(helper)helper.delete().catch(()=>{});}
+    };
+  });
+}
+function pwModal(){
+  openModal('<h2>החלפת סיסמה</h2>'+
+    '<label class="f">הסיסמה הנוכחית<input class="inp ltr" id="p_old" type="password" autocomplete="current-password"></label>'+
+    '<label class="f">סיסמה חדשה (לפחות 8 תווים)<input class="inp ltr" id="p_new" type="password" autocomplete="new-password"></label>'+
+    '<label class="f">אימות סיסמה חדשה<input class="inp ltr" id="p_new2" type="password" autocomplete="new-password"></label>'+
+    '<p class="err" id="p_err"></p><div class="row"><button class="btn ghost" id="p_cancel">ביטול</button><button class="btn primary" id="p_save">שמירה</button></div>',
+  ov=>{
+    ov.querySelector("#p_cancel").onclick=closeModal;
+    ov.querySelector("#p_save").onclick=async()=>{
+      const o=ov.querySelector("#p_old").value,n=ov.querySelector("#p_new").value,n2=ov.querySelector("#p_new2").value,er=ov.querySelector("#p_err");
+      if(n.length<8){er.textContent="הסיסמה החדשה צריכה להכיל לפחות 8 תווים";return}
+      if(n!==n2){er.textContent="הסיסמאות לא זהות";return}
+      try{
+        const u=auth.currentUser;
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));
+        await u.updatePassword(n);closeModal();toast("הסיסמה עודכנה");
+      }catch(e){er.textContent=/wrong-password|invalid-credential|invalid-login/.test(e.code||"")?"הסיסמה הנוכחית שגויה":authErr(e)}
+    };
+  });
+}
+function importModal(){
+  openModal('<h2>ייבוא נתונים</h2><p style="margin:0">בחר את קובץ הנתונים שיוצא מגרסת Claude של 5TRACK (<span dir="ltr">5track-data.json</span>). עובדים ונקודות שכבר קיימים עם אותו מזהה יעודכנו, ולא ישוכפלו.</p>'+
+    '<input type="file" id="i_file" accept="application/json,.json" class="inp">'+
+    '<p class="err" id="i_err"></p><div class="row"><button class="btn ghost" id="i_cancel">ביטול</button><button class="btn primary" id="i_go">ייבוא</button></div>',
+  ov=>{
+    ov.querySelector("#i_cancel").onclick=closeModal;
+    ov.querySelector("#i_go").onclick=async()=>{
+      const f=ov.querySelector("#i_file").files[0],er=ov.querySelector("#i_err"),btn=ov.querySelector("#i_go");
+      if(!f){er.textContent="בחר קובץ";return}
+      let j;try{j=JSON.parse(await f.text())}catch(e){er.textContent="הקובץ לא תקין";return}
+      if(!j||j.format!=="5track-export"||typeof j.docs!=="object"){er.textContent="זה לא קובץ נתונים של 5TRACK";return}
+      const ent=Object.entries(j.docs).filter(([id,d])=>d&&/^(employee|note|report)$/.test(d.type)&&/^[A-Za-z0-9_-]{1,200}$/.test(id));
+      btn.disabled=true;btn.textContent="מייבא…";
+      try{
+        for(let i=0;i<ent.length;i+=400){
+          const b=db.batch();
+          ent.slice(i,i+400).forEach(([id,d])=>{const x={...d};delete x.photo;b.set(col.doc(id),x)});
+          await b.commit();
+        }
+        closeModal();toast("יובאו "+ent.length+" רשומות");
+      }catch(e){er.textContent="הייבוא לא הצליח ("+(e.code||"שגיאה")+")";btn.disabled=false;btn.textContent="ייבוא";}
+    };
+  });
+}
+function confirmModal(title,body,label,fn){
+  openModal('<h2>'+esc(title)+'</h2><p style="margin:0;color:var(--muted)">'+esc(body)+'</p><div class="row"><button class="btn ghost" id="c_no">ביטול</button><button class="btn primary" id="c_yes" style="background:var(--danger);border-color:var(--danger)">'+esc(label)+'</button></div>',
+  ov=>{ov.querySelector("#c_no").onclick=closeModal;ov.querySelector("#c_yes").onclick=async()=>{closeModal();try{await fn()}catch(e){toast("הפעולה לא הצליחה")}}});
+}
+
+/* ---------- boot ---------- */
+function startSession(user){
+  stopSubs();
+  authUser=user; uid=user.uid; loaded=false; offline=false; render();
+  const timer=setTimeout(()=>{if(!loaded){offline=true;render()}},12000);
+  unsubs.push(db.collection("users").onSnapshot(snap=>{
+    usersCfg={};let mine=null;
+    snap.docs.forEach(d=>{const v=d.data();if(!v||!v.username)return;usersCfg[v.username]={...v,uid:d.id};if(d.id===uid)mine=v});
+    if(!mine||!mine.active){authMsg=mine?"החשבון שלך הושבת. פנה למנהל המערכת.":"אין לחשבון הזה גישה למערכת.";auth.signOut();return}
+    me=mine;authed=mine.username;isOwner=mine.role==="admin";cfgLoaded=true;
+    if(!modalRoot.innerHTML) render(); else renderTop();
+  },err=>{clearTimeout(timer);authMsg="אין לחשבון הזה גישה למערכת.";auth.signOut();}));
+  col=db.collection("track");
+  unsubs.push(col.onSnapshot(snap=>{
+    employees=[];notes=[];reports=[];
+    snap.docs.forEach(d=>{const v=d.data();if(!v)return;
+      if(v.type==="employee")employees.push({id:d.id,...v});
+      else if(v.type==="note")notes.push({id:d.id,...v});
+      else if(v.type==="report")reports.push({id:d.id,...v});});
+    clearTimeout(timer);
+    loaded=true;offline=false;
+    if(!authed) return;
+    if(!modalRoot.innerHTML||view.page==="home"||view.page==="find") {
+      const ae=document.activeElement, fid=ae&&(ae.id==="noteText"||ae.id==="fsearch")?ae.id:null, pos=fid?ae.selectionStart:0;
+      render();
+      if(fid){const t=document.getElementById(fid);if(t){t.focus();try{t.setSelectionRange(pos,pos)}catch(e){}}}
+    }
+  },err=>{clearTimeout(timer);if(!loaded){offline=true;render()}else toast("החיבור לנתונים נקטע. רענן את העמוד.")}));
+}
+readHash();
+if(!configured){render();}
+else{
+  try{
+    fbApp=firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
+    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+    db.doc("config/setup").get().then(s=>{setupDone=s.exists;if(!authUser)render()}).catch(()=>{setupDone=true;if(!authUser)render()});
+    auth.onAuthStateChanged(user=>{
+      if(user){if(!settingUp)startSession(user)}
+      else{stopSubs();authUser=null;authed=null;me=null;isOwner=false;uid=null;usersCfg={};employees=[];notes=[];reports=[];loaded=false;closeModal();render()}
+    });
+  }catch(e){offline=true;render()}
+}
+})();
+</script>
+
+</body></html>
