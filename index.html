@@ -301,7 +301,119 @@ textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
 .photo-pick .pbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .photo-pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .urow .dn{font-weight:400;color:var(--muted);font-size:14px;margin-inline-start:6px}
-@media (max-width:640px){.top-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px}.btn.bar{padding:4px 10px;font-size:13px}.who{display:none}}
+/* org assignments */
+.asg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.asg-chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--ink);max-width:100%}
+.asg-chip b{font-weight:700}
+.asg-chip span{color:var(--muted)}
+.spill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--c-improve-bg);color:var(--c-improve);white-space:nowrap}
+.spill[data-s="new"]{background:var(--c-win-bg);color:var(--c-win)}
+.spill[data-s="leave"],.spill[data-s="inactive_check"],.spill[data-s="left"]{background:var(--soft);color:var(--muted)}
+.erow.off .nm,.erow.off .ava{opacity:.55}
+.devp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:14px;padding:14px 18px}
+.devp h3{margin:0 0 10px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.devgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px}
+.devgrid div{min-width:0}
+.devgrid span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.devgrid b{display:block;font-weight:600;overflow-wrap:anywhere}
+.devgrid .wide{grid-column:1/-1}
+.arow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+@media (max-width:560px){.arow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.arow .f:first-child{grid-column:1/-1}}
+.arow .btn{padding:8px 10px}
+details.devedit{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.devedit summary{cursor:pointer;font-weight:700}
+details.devedit[open] summary{margin-bottom:10px}
+details.devedit .grid2{margin-bottom:10px}
+/* category browsing */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:18px}
+.cat{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0;text-align:start}
+.cat-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:start;color:inherit}
+.cat-h b{font-size:19px;font-weight:800}
+.cat-h .n{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent-text);line-height:1}
+.cat-h .n small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.cat:hover{border-color:var(--accent)}
+.cat-subs{display:flex;flex-wrap:wrap;gap:6px}
+.cat-sub{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.cat-sub:hover{border-color:var(--accent);background:var(--accent-soft)}
+.cat-sub span{color:var(--muted);font-weight:700;margin-inline-start:4px}
+.cat.plain .cat-h b{font-size:16px}
+.subtiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.subtile{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.subtile span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.subtile[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subtile[aria-pressed="true"] span{color:inherit;opacity:.7}
+.alllink{background:none;border:0;color:var(--accent-text);font-weight:700;cursor:pointer;padding:4px 0;font-size:15px}
+/* employee card v2 */
+.tabs{overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.tab{flex:none}
+.pstats{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:860px){.pstats{grid-template-columns:repeat(3,minmax(0,1fr))}.pstat:nth-child(4){border-inline-start:0}.pstat:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:600px){.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pstat:nth-child(odd){border-inline-start:0}.pstat:nth-child(4){border-inline-start:1px solid var(--line)}.pstat:nth-child(n+3){border-top:1px solid var(--line)}}
+:root{--l-green:#1f9d55;--l-orange:#f08a00;--l-red:#d93025;--l-off:#d9d5d0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--l-off:#3a3632}}
+:root[data-theme="dark"]{--l-off:#3a3632}
+.light{display:inline-flex;align-items:center;gap:6px;background:var(--bar);border-radius:999px;padding:6px 9px;border:0;cursor:default}
+button.light{cursor:pointer}
+.light i{width:14px;height:14px;border-radius:50%;background:#3a3633;display:block}
+.light[data-l="green"] i:nth-child(1){background:var(--l-green);box-shadow:0 0 8px var(--l-green)}
+.light[data-l="orange"] i:nth-child(2){background:var(--l-orange);box-shadow:0 0 8px var(--l-orange)}
+.light[data-l="red"] i:nth-child(3){background:var(--l-red);box-shadow:0 0 8px var(--l-red)}
+.lightwrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.lightwrap small{font-size:12px;color:var(--muted);max-width:260px}
+.ldot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--l-off);vertical-align:middle;margin-inline-end:6px}
+.ldot[data-l="green"]{background:var(--l-green)}.ldot[data-l="orange"]{background:var(--l-orange)}.ldot[data-l="red"]{background:var(--l-red)}
+.lpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lpick button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--ink)}
+.lpick button i{width:22px;height:22px;border-radius:50%;display:block}
+.lpick button[aria-pressed="true"]{border-color:var(--ink)}
+.lpick small{font-weight:400;color:var(--muted);font-size:12px;text-align:center}
+.lightrow{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px;align-items:center}
+.lightrow b{font-size:14px;color:var(--muted);margin-inline-end:4px}
+.lchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;font-size:14px;color:var(--ink)}
+.lchip:hover{border-color:var(--accent)}
+.recbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.recbar p{margin:0;color:var(--muted);font-size:14px;max-width:60ch}
+.reclist{display:flex;flex-direction:column;gap:10px}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rec-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rec-top b{font-size:16px;font-weight:700}
+.rec-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.rec .note-text{font-size:15px}
+.rec-acts{margin-inline-start:auto;display:flex;gap:2px}
+.rec-acts .btn{padding:3px 10px;font-size:13px}
+.kind{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.filelink{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:var(--bg);max-width:100%}
+.filelink:hover{border-color:var(--accent)}
+.filelink svg{width:18px;height:18px;color:var(--danger);flex:none}
+.filelink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.exp.bad{background:var(--c-improve-bg);color:var(--danger)}
+.exp.soon{background:var(--c-improve-bg);color:var(--c-improve)}
+.exp.ok{background:var(--c-strength-bg);color:var(--c-strength)}
+.mlast{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.mlast div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mlast span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.mlast b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.mlast small{font-size:12px;color:var(--muted)}
+.mtable-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.mtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.mtable th,.mtable td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtable th{font-size:13px;color:var(--muted);font-weight:700;background:var(--bg)}
+.mtable tr:last-child td{border-bottom:0}
+.mtable .up{color:var(--c-strength);font-size:12px;font-weight:800;margin-inline-start:6px}
+.mtable .down{color:var(--danger);font-size:12px;font-weight:800;margin-inline-start:6px}
+.mtable td .btn{padding:2px 8px;font-size:13px}
+.filepick{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.filepick input[type=file]{font-size:14px;max-width:100%}
+.mdefs{display:flex;flex-direction:column;gap:8px}
+.mdef{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+@media (max-width:520px){.mdef{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.scopebox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.scopelist{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto;padding-inline-end:4px}
+.scopelist label:not(.subl){margin-top:6px;font-weight:700}
+.scopelist label{display:flex;gap:8px;align-items:center;font-size:14px}
+.scopelist label.subl{padding-inline-start:18px;color:var(--muted)}
+.urow .scope{font-size:12px;color:var(--muted);display:block;font-weight:400}
 /* crumbs */
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted);padding-top:20px}
 .crumbs button{background:none;border:0;padding:2px 0;color:var(--muted);cursor:pointer;font-weight:600}
@@ -401,14 +513,16 @@ let employees=[], notes=[], loaded=false, offline=false;
 let view={page:"home", empId:null};
 let ui={search:"", filter:"all", composeCat:"general", composeText:"", composeDate:today()};
 let usersCfg={}, cfgLoaded=false, isOwner=false, authed=null, authUser=null, me=null, setupDone=null, authMsg="";
+let allEmployees=[], allNotes=[], recs=[], metricDefs=null;
+let assetsApi=null;
 let reports=[], sampler=null, samplerReady=true, ai={running:false,text:"",ctl:null,empId:null,key:null,err:""};
 const LOGO=document.querySelector(".logo").outerHTML;
 const CFG=window.FIREBASE_CONFIG||null;
 const configured=!!(CFG&&CFG.apiKey&&!/REPLACE|PASTE/.test(CFG.apiKey));
 const EMAIL_DOMAIN=(window.TRACK_EMAIL_DOMAIN||"users.5track.example.com");
 const toEmail=u=>u+"@"+EMAIL_DOMAIN;
-let fbApp=null,auth=null,unsubs=[],settingUp=false;
-function stopSubs(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]}
+let fbApp=null,auth=null,unsubs=[],settingUp=false,rawCol=null,trackUnsubs=[],trackKey="",trackMaps={};
+function stopSubs(){unsubs.concat(trackUnsubs).forEach(f=>{try{f()}catch(e){}});unsubs=[];trackUnsubs=[];trackKey="";trackMaps={}}
 function authErr(e){
   const c=e&&e.code||"";
   if(/wrong-password|user-not-found|invalid-credential|invalid-login|invalid-email/.test(c)) return "שם המשתמש או הסיסמה שגויים";
@@ -535,6 +649,7 @@ function render(){
   renderDash();
 }
 
+
 const ICON={
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -547,7 +662,67 @@ function crumbs(items){
     return (i?'<span class="sep" aria-hidden="true">›</span>':'')+(last?'<span class="cur">'+esc(it.label)+'</span>':'<button data-crumb="'+it.to+'">'+esc(it.label)+'</button>');
   }).join("")+'</nav>';
 }
-function bindCrumbs(){app.querySelectorAll("[data-crumb]").forEach(b=>b.onclick=()=>{const [p,id]=b.dataset.crumb.split(":");go(p,id)})}
+function bindCrumbs(){app.querySelectorAll("[data-crumb]").forEach(b=>b.onclick=()=>{if(b.dataset.crumb==="find"&&view.page==="find"){ui.fdept="";ui.fsub="";ui.fall=false;}const [p,id]=b.dataset.crumb.split(":");go(p,id)})}
+const STATUS_LBL={active:"פעיל/ה",new:"חדש/ה – טרם בשכר",leave:'חל"ת',check:"לא בשכר – לבדוק",inactive_check:"לא פעיל/ה – לבדוק",left:"עזב/ה"};
+const DEPT_ORDER=["בורד","מטה","מוצרים","ליבה","שיווק ואסטרטגיה",'שת"פ'];
+function asgOf(e){
+  if(Array.isArray(e.assignments)&&e.assignments.length) return e.assignments;
+  return (e.role||e.team)?[{role:e.role||"",dept:e.team||"",sub:""}]:[];
+}
+function asgPath(a){return [a.dept,a.sub].filter(Boolean).join(" › ")}
+function asgLine(e){return asgOf(e).map(a=>[a.role,asgPath(a)].filter(Boolean).join(" · ")).join("  |  ")||"ללא שיוך"}
+function isActive(e){return !e.status||e.status==="active"||e.status==="new"}
+function statusPill(e){return (e.status&&e.status!=="active")?'<span class="spill" data-s="'+esc(e.status)+'">'+esc(e.statusText||STATUS_LBL[e.status]||e.status)+'</span>':''}
+function deptRank(d){const i=DEPT_ORDER.indexOf(d);return i<0?50:i}
+/* ---- hierarchy scope (display filter) ---- */
+function myScope(){
+  if(isOwner) return null;
+  const r=usersCfg&&usersCfg[authed];const sc=r&&r.scope;
+  if(!sc||sc.all!==false) return null;
+  return Array.isArray(sc.items)?sc.items:[];
+}
+function inScope(e){const sc=myScope();if(!sc)return true;return asgOf(e).some(a=>sc.includes(a.dept)||sc.includes(a.dept+" › "+a.sub))}
+function applyScope(){
+  employees=allEmployees.filter(inScope);
+  const ids=new Set(employees.map(e=>e.id));
+  notes=allNotes.filter(n=>ids.has(n.employeeId));
+}
+function scopeText(r){const sc=r&&r.scope;if(!sc||sc.all!==false)return "רואה את כל הארגון";return sc.items&&sc.items.length?"רואה: "+sc.items.join(", "):"אין הרשאת צפייה בעובדים"}
+
+/* ---- traffic light ---- */
+const LIGHT={green:{l:"ירוק",d:"הכול טוב עם העובד",c:"var(--l-green)"},orange:{l:"כתום",d:"דרושה התערבות או תשומת לב",c:"var(--l-orange)"},red:{l:"אדום",d:"עובד בסיכון / התערבות דחופה",c:"var(--l-red)"}};
+function lightOf(e){return LIGHT[e.light]?e.light:""}
+function ldot(e){const l=lightOf(e);return '<span class="ldot" data-l="'+l+'" title="'+(l?"רמזור: "+LIGHT[l].l:"רמזור לא הוגדר")+'"></span>'}
+
+/* ---- per-employee records ---- */
+const REC={
+  doc:{tab:"docs",label:"מסמכים",one:"מסמך",file:"required",intro:"קבצים שנכתבו על העובד: סיכומי ראיונות, סיכומי קורסים, שיחות חתך ועוד. עדיף PDF.",
+    fields:[["title","שם המסמך","text",1],["kind","סוג","select",1,["סיכום ראיון","סיכום קורס","שיחת חתך","הערכת ביצועים","טופס / אישור","אחר"]],["date","תאריך","date",1],["notes","הערות","textarea"]],head:r=>r.title,tag:r=>r.kind},
+  cert:{tab:"certs",label:"הסמכות",one:"הסמכה",file:"optional",intro:"ההסמכות שהעובד עבר, מתי, ועד מתי הן בתוקף.",
+    fields:[["name","שם ההסמכה","text",1],["date","תאריך ההסמכה","date",1],["expires","בתוקף עד","date"],["issuer","גורם מסמיך","text"],["notes","הערות","textarea"]],head:r=>r.name,tag:r=>r.issuer},
+  event:{tab:"events",label:"פעילויות",one:"פעילות",file:"optional",intro:"סדנאות, מחנות, הרצאות וסמינרים שהעובד השתתף בהם או הוביל.",
+    fields:[["kind","סוג הפעילות","select",1,['סדנת שת"פ','מחנה שת"פ',"מחנה ליבה","הרצאה","סמינר","השתלמות","אחר"]],["name","שם הפעילות","text",1],["date","תאריך","date",1],["role","תפקיד בפעילות","select",0,["","משתתף/ת","מדריך/ה","מוביל/ה","מרצה"]],["notes","הערות","textarea"]],head:r=>r.name,tag:r=>r.kind},
+  fb:{tab:"feedback",label:"משובים וחניכה",one:"משוב",file:"optional",intro:"דפי חניכה, משובים ותצפיות שנכתבו על העובד. אפשר לצרף PDF ולכתוב סיכום.",
+    fields:[["kind","סוג","select",1,["דף חניכה","משוב","תצפית","שיחת חניכה"]],["date","תאריך","date",1],["by","נכתב ע״י","text"],["text","תוכן / סיכום","textarea"]],head:r=>r.kind,tag:r=>r.by?"נכתב ע״י "+r.by:""}
+};
+const TABREC=Object.fromEntries(Object.entries(REC).map(([k,v])=>[v.tab,k]));
+function recsFor(id,type){return recs.filter(r=>r.employeeId===id&&(!type||r.type===type)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0))}
+const ICON_PDF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>';
+function fileHref(r){return r.fileUrl||("/_blob/"+r.fileId)}
+function fileLink(r){return r.fileId?'<a class="filelink" href="#" data-file="'+esc(r.fileId)+'" data-name="'+esc(r.fileName||"")+'">'+ICON_PDF+'<span>'+esc(r.fileName||"קובץ מצורף")+'</span></a>':''}
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
+function certBadge(r){
+  if(!r.expires) return '';
+  const d=Math.floor((new Date(r.expires+"T12:00:00")-Date.now())/864e5);
+  return d<0?'<span class="exp bad">פג תוקף</span>':d<=60?'<span class="exp soon">פג בעוד '+d+' ימים</span>':'<span class="exp ok">בתוקף</span>';
+}
+
+/* ---- metrics ---- */
+const DEF_METRICS=[{k:"run",l:"ריצה",u:"דק׳:שנ׳",t:"time",low:true},{k:"pullups",l:"מתח",u:"חזרות",t:"num"},{k:"pushups",l:"שכיבות סמיכה",u:"חזרות",t:"num"},{k:"situps",l:"כפיפות בטן",u:"חזרות",t:"num"}];
+function mdefs(){return (metricDefs&&metricDefs.length?metricDefs:DEF_METRICS)}
+function mval(def,v){if(v==null||v==="")return null;if(def.t==="time"){const m=String(v).match(/^(\d+):(\d{1,2})$/);return m?(+m[1])*60+(+m[2]):(isFinite(+v)?+v*60:null)}const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
+function mfmt(def,v){return v==null||v===""?"—":esc(String(v))}
+
 function isStale(e){const ns=notesFor(e.id);return !ns.length||daysSince(ns[0].date)>45}
 function openGoals(e){return notesFor(e.id).filter(n=>n.cat==="goal"&&gsOf(n)==="open").length}
 async function shrinkImage(file){
@@ -573,18 +748,24 @@ function hello(){const h=new Date().getHours();return h<12?"בוקר טוב":h<1
 
 function renderDash(){
   const cq=curQ();
-  const stale=employees.filter(isStale).length;
+  const act=employees.filter(isActive);
+  const stale=act.filter(isStale).length;
   const goals=notes.filter(n=>n.cat==="goal"&&gsOf(n)==="open").length;
   const thisQ=notes.filter(n=>quarterOf(n.date).key===cq.key).length;
   let html='<section class="dash-hero"><span class="qtag">'+esc(qName(cq))+'</span><h1>'+hello()+', '+esc(displayName())+'</h1>'+
-    '<p>'+(employees.length?employees.length+' עובדים במעקב · '+thisQ+' נקודות נרשמו ברבעון הנוכחי':'בוא נתחיל להוסיף עובדים למערכת')+'</p></section>';
+    '<p>'+(employees.length?act.length+' עובדים פעילים במעקב · '+thisQ+' נקודות נרשמו ברבעון הנוכחי':'בוא נתחיל להוסיף עובדים למערכת')+'</p></section>';
   if(!canWrite) html+='<div class="notice">יש לך גישת צפייה בלבד. כדי לרשום נקודות, בקש מבעל המערכת הרשאת Contributor או Editor.</div>';
   html+='<div class="tiles">'+
-    '<button class="tile main" data-t="find"><span class="ti">'+ICON.search+'</span><b>מציאת עובד</b><span>חיפוש לפי שם, צוות או סניף</span></button>'+
+    '<button class="tile main" data-t="find"><span class="ti">'+ICON.search+'</span><b>מציאת עובד</b><span>לפי שם, מחלקה או בייס</span></button>'+
     '<button class="tile" data-t="add"'+(canWrite?'':' disabled')+'><span class="ti">'+ICON.plus+'</span><b>הוספת עובד</b><span>פתיחת כרטיס לעובד חדש</span></button>'+
     '<button class="tile warn" data-t="stale"><span class="ti">'+ICON.clock+'</span><b>דורשים עדכון</b><span>ללא נקודה חדשה מעל 45 יום</span><span class="num">'+stale+'</span></button>'+
     '<button class="tile goal" data-t="goals"><span class="ti">'+ICON.target+'</span><b>יעדים פתוחים</b><span>יעדים שעוד לא סומנו</span><span class="num">'+goals+'</span></button>'+
   '</div>';
+  if(employees.length){
+    const lc=k=>act.filter(e=>lightOf(e)===k).length;
+    html+='<div class="lightrow"><b>רמזור:</b>'+["red","orange","green"].map(k=>'<button class="lchip" data-t="l-'+k+'"><span class="ldot" data-l="'+k+'"></span>'+LIGHT[k].l+' · '+lc(k)+'</button>').join("")+
+      '<button class="lchip" data-t="l-none"><span class="ldot"></span>לא הוגדר · '+act.filter(e=>!lightOf(e)).length+'</button></div>';
+  }
   if(!employees.length){
     html+='<div class="empty"><h2>עוד אין כאן עובדים</h2>'+
       '<p>הוסף את העובד הראשון, ומשם כל המנהלים יוכלו לרשום עליו נקודות לאורך השנה.</p>'+
@@ -595,45 +776,101 @@ function renderDash(){
   app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const t=b.dataset.t;
     if(t==="add") return empModal();
-    ui.fpreset = t==="stale"?"stale":t==="goals"?"goals":"all";
-    ui.search="";ui.fteam="";go("find");
+    ui.fpreset = t==="stale"?"stale":t==="goals"?"goals":t.startsWith("l-")?t:"all";
+    ui.search="";ui.fdept="";ui.fsub="";ui.fall=t.startsWith("l-");ui.fstat="active";go("find");
   });
   app.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>go("emp",b.dataset.emp));
   const ae=document.getElementById("addEmp"); if(ae) ae.onclick=()=>empModal();
   const s=document.getElementById("addSample"); if(s) s.onclick=addSample;
 }
 
+function findBase(){
+  const st=ui.fstat||"active";
+  return employees.filter(e=>st==="all"?true:st==="inactive"?!isActive(e):isActive(e));
+}
+function catCounts(base){
+  const d={};
+  base.forEach(e=>{
+    const asg=asgOf(e);
+    if(!asg.length){(d.__none=d.__none||{n:new Set(),subs:{}}).n.add(e.id);return}
+    asg.forEach(a=>{if(!a.dept)return;const c=(d[a.dept]=d[a.dept]||{n:new Set(),subs:{}});c.n.add(e.id);const k=a.sub||"__none";(c.subs[k]=c.subs[k]||new Set()).add(e.id)});
+  });
+  return d;
+}
 function renderFind(){
-  ui.fpreset=ui.fpreset||"all"; ui.fsort=ui.fsort||"name"; ui.fteam=ui.fteam||"";
-  const teams=[...new Set(employees.map(e=>(e.team||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"he"));
-  if(ui.fteam&&!teams.includes(ui.fteam)) ui.fteam="";
-  const presets=[["all","כל העובדים",employees.length],["stale","דורשים עדכון",employees.filter(isStale).length],["goals","עם יעדים פתוחים",employees.filter(e=>openGoals(e)>0).length]];
-  let html=crumbs([{label:"בית",to:"home"},{label:"מציאת עובד"}])+
-    '<section class="find-head"><div class="find-title"><h1>מציאת עובד</h1>'+(canWrite?'<button class="btn primary" id="addEmp"><span class="plus">+</span> הוספת עובד</button>':'')+'</div>'+
-    '<label class="bigsearch">'+ICON.search+'<input id="fsearch" type="search" placeholder="הקלד שם, תפקיד, צוות או סניף…" value="'+esc(ui.search)+'" aria-label="חיפוש עובד" autocomplete="off"></label>'+
+  ui.fpreset=ui.fpreset||"all"; ui.fsort=ui.fsort||"name"; ui.fdept=ui.fdept||""; ui.fsub=ui.fsub||""; ui.fstat=ui.fstat||"active";
+  const base=findBase(), cc=catCounts(employees.filter(e=>(ui.fstat==="all")||(ui.fstat==="inactive"?!isActive(e):isActive(e))));
+  if(ui.fdept&&!cc[ui.fdept]) {ui.fdept="";ui.fsub="";}
+  const depts=Object.keys(cc).filter(k=>k!=="__none").sort((a,b)=>deptRank(a)-deptRank(b)||a.localeCompare(b,"he"));
+  const subName=(k,d)=>k==="__none"?"ישירות תחת "+d:k;
+  const sortSubs=o=>Object.keys(o).sort((a,b)=>a==="__none"?-1:b==="__none"?1:a.localeCompare(b,"he"));
+  const deptLabel=ui.fdept==="__none"?"ללא שיוך":ui.fdept;
+  const scope=base.filter(e=>ui.fdept==="__none"?!asgOf(e).length:(!ui.fdept&&!ui.fsub)||asgOf(e).some(asgMatch));
+  const presets=[["all","הכול",scope.length],["l-red","אדום ברמזור",scope.filter(e=>lightOf(e)==="red").length],["l-orange","כתום ברמזור",scope.filter(e=>lightOf(e)==="orange").length],["stale","דורשים עדכון",scope.filter(isStale).length],["goals","עם יעדים פתוחים",scope.filter(e=>openGoals(e)>0).length]];
+  if(ui.fpreset==="l-green"||ui.fpreset==="l-none") presets.splice(1,0,[ui.fpreset,ui.fpreset==="l-green"?"ירוק ברמזור":"רמזור לא הוגדר",scope.filter(e=>lightOf(e)===(ui.fpreset==="l-green"?"green":"")).length]);
+  const opt=(v,l,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>';
+
+  const cr=[{label:"בית",to:"home"}];
+  if(ui.fdept){cr.push({label:"מציאת עובד",act:"top"});if(ui.fsub){cr.push({label:deptLabel,act:"dept"});cr.push({label:subName(ui.fsub,ui.fdept)})}else cr.push({label:deptLabel})}
+  else if(ui.fall){cr.push({label:"מציאת עובד",act:"top"});cr.push({label:"כל העובדים"})}
+  else cr.push({label:"מציאת עובד"});
+  let html='<nav class="crumbs" aria-label="ניווט">'+cr.map((it,i)=>(i?'<span class="sep" aria-hidden="true">›</span>':'')+(i===cr.length-1?'<span class="cur">'+esc(it.label)+'</span>':'<button '+(it.to?'data-crumb="'+it.to+'"':'data-fnav="'+it.act+'"')+'>'+esc(it.label)+'</button>')).join("")+'</nav>';
+
+  const title=ui.fdept?(ui.fsub?subName(ui.fsub,ui.fdept):deptLabel):ui.fall?"כל העובדים":"מציאת עובד";
+  html+='<section class="find-head"><div class="find-title"><h1>'+esc(title)+'</h1>'+(canWrite?'<button class="btn primary" id="addEmp"><span class="plus">+</span> הוספת עובד</button>':'')+'</div>'+
+    '<label class="bigsearch">'+ICON.search+'<input id="fsearch" type="search" placeholder="'+(ui.fdept?'חיפוש בתוך '+esc(deptLabel)+'…':'חיפוש לפי שם, תפקיד או בייס…')+'" value="'+esc(ui.search)+'" aria-label="חיפוש עובד" autocomplete="off"></label></section>';
+
+  // category grid (browse mode)
+  html+='<div id="fcats"><div class="cats">'+depts.map(d=>{const c=cc[d];
+    return '<div class="cat"><button class="cat-h" data-dept="'+esc(d)+'"><b>'+esc(d)+'</b><span class="n">'+c.n.size+'<small>עובדים</small></span></button>'+
+      '<div class="cat-subs">'+(sortSubs(c.subs).join()==="__none"?[]:sortSubs(c.subs)).map(k=>'<button class="cat-sub" data-dept="'+esc(d)+'" data-sub="'+esc(k)+'">'+esc(subName(k,d))+'<span>'+c.subs[k].size+'</span></button>').join("")+'</div></div>'}).join("")+
+    (cc.__none?'<div class="cat plain"><button class="cat-h" data-dept="__none"><b>ללא שיוך</b><span class="n">'+cc.__none.n.size+'<small>עובדים</small></span></button></div>':'')+
+    '</div><button class="alllink" id="fallBtn">או לרשימה המלאה של כל '+base.length+' העובדים ‹</button></div>';
+
+  // list mode
+  const subs=ui.fdept&&cc[ui.fdept]?sortSubs(cc[ui.fdept].subs):[];
+  html+='<div id="flist">'+
+    (ui.fdept&&ui.fdept!=="__none"&&subs.length>1?'<div class="subtiles" role="group" aria-label="תת-מחלקה">'+
+      '<button class="subtile" data-fsub="" aria-pressed="'+(!ui.fsub)+'">כל '+esc(ui.fdept)+'<span>'+cc[ui.fdept].n.size+'</span></button>'+
+      subs.map(k=>'<button class="subtile" data-fsub="'+esc(k)+'" aria-pressed="'+(ui.fsub===k)+'">'+esc(subName(k,ui.fdept))+'<span>'+cc[ui.fdept].subs[k].size+'</span></button>').join("")+'</div>':'')+
     '<div class="fbar"><div class="fchips" role="group" aria-label="סינון">'+presets.map(([k,l,c])=>'<button class="chip" data-c="all" data-fp="'+k+'" aria-pressed="'+(ui.fpreset===k)+'">'+l+' ('+c+')</button>').join("")+'</div>'+
-    '<div class="fsel">'+(teams.length?'<select class="sel" id="fteam" aria-label="צוות או סניף"><option value="">כל הצוותים</option>'+teams.map(t=>'<option'+(t===ui.fteam?' selected':'')+'>'+esc(t)+'</option>').join("")+'</select>':'')+
-    '<select class="sel" id="fsort" aria-label="מיון"><option value="name"'+(ui.fsort==="name"?' selected':'')+'>מיון לפי שם</option><option value="recent"'+(ui.fsort==="recent"?' selected':'')+'>עודכנו לאחרונה</option><option value="oldest"'+(ui.fsort==="oldest"?' selected':'')+'>הכי הרבה זמן בלי עדכון</option></select></div></div>'+
-    '</section><div id="fres"></div>';
+    '<div class="fsel">'+
+      '<select class="sel" id="fstat" aria-label="סטטוס">'+opt("active","פעילים וחדשים",ui.fstat)+opt("inactive","לא פעילים / לבדוק",ui.fstat)+opt("all","כל הסטטוסים",ui.fstat)+'</select>'+
+      '<select class="sel" id="fsort" aria-label="מיון">'+opt("name","לפי מחלקה ושם",ui.fsort)+opt("recent","עודכנו לאחרונה",ui.fsort)+opt("oldest","הכי הרבה זמן בלי עדכון",ui.fsort)+'</select>'+
+    '</div></div><div id="fres" style="margin-top:12px"></div></div>';
+
   app.innerHTML=html;
   bindCrumbs();
+  app.querySelectorAll("[data-fnav]").forEach(b=>b.onclick=()=>{if(b.dataset.fnav==="top"){ui.fdept="";ui.fsub="";ui.fall=false;ui.search=""}else{ui.fsub=""}renderFind();window.scrollTo(0,0)});
   const ae=document.getElementById("addEmp"); if(ae) ae.onclick=()=>empModal();
+  app.querySelectorAll("[data-dept]").forEach(b=>b.onclick=()=>{ui.fdept=b.dataset.dept;ui.fsub=b.dataset.sub||"";ui.search="";ui.fpreset="all";renderFind();window.scrollTo(0,0)});
+  document.getElementById("fallBtn").onclick=()=>{ui.fall=true;renderFind()};
+  app.querySelectorAll("[data-fsub]").forEach(b=>b.onclick=()=>{ui.fsub=b.dataset.fsub;renderFind()});
   const fs=document.getElementById("fsearch");
-  fs.oninput=()=>{ui.search=fs.value;renderResults()};
-  app.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{ui.fpreset=b.dataset.fp;app.querySelectorAll("[data-fp]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderResults()});
-  const ft=document.getElementById("fteam"); if(ft) ft.onchange=()=>{ui.fteam=ft.value;renderResults()};
+  fs.oninput=()=>{ui.search=fs.value;syncFindMode()};
+  app.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{ui.fpreset=b.dataset.fp;app.querySelectorAll("[data-fp]").forEach(x=>x.setAttribute("aria-pressed",x===b));syncFindMode()});
+  document.getElementById("fstat").onchange=ev=>{ui.fstat=ev.target.value;renderFind()};
   document.getElementById("fsort").onchange=ev=>{ui.fsort=ev.target.value;renderResults()};
-  renderResults();
+  syncFindMode();
+}
+function syncFindMode(){
+  const browse=!ui.fdept&&!ui.fall&&!ui.search.trim()&&ui.fpreset==="all";
+  const c=document.getElementById("fcats"),l=document.getElementById("flist");
+  if(c) c.hidden=!browse; if(l) l.hidden=browse;
+  if(!browse) renderResults();
 }
 function lastDate(e){const ns=notesFor(e.id);return ns.length?ns[0].date:""}
+function asgMatch(a){return (!ui.fdept||a.dept===ui.fdept)&&(!ui.fsub||(ui.fsub==="__none"?!a.sub:a.sub===ui.fsub))}
 function renderResults(){
   const box=document.getElementById("fres"); if(!box) return;
   const q=ui.search.trim().toLowerCase();
-  let list=employees.filter(e=>{
-    if(q&&!(e.name+" "+(e.role||"")+" "+(e.team||"")).toLowerCase().includes(q)) return false;
-    if(ui.fteam&&(e.team||"").trim()!==ui.fteam) return false;
+  let list=findBase().filter(e=>{
+    if(q&&!(e.name+" "+asgLine(e)+" "+(e.classification||"")+" "+(e.orgEmail||"")).toLowerCase().includes(q)) return false;
+    if(ui.fdept==="__none"){if(asgOf(e).length) return false;}
+    else if((ui.fdept||ui.fsub)&&!asgOf(e).some(asgMatch)) return false;
     if(ui.fpreset==="stale"&&!isStale(e)) return false;
     if(ui.fpreset==="goals"&&!openGoals(e)) return false;
+    if(ui.fpreset.startsWith("l-")&&lightOf(e)!==(ui.fpreset==="l-none"?"":ui.fpreset.slice(2))) return false;
     return true;
   });
   const byName=(a,b)=>a.name.localeCompare(b.name,"he");
@@ -643,18 +880,24 @@ function renderResults(){
   if(!employees.length){box.innerHTML='<div class="empty"><h2>עוד אין עובדים במערכת</h2><p>הוסף עובד ראשון כדי להתחיל.</p></div>';return}
   if(!list.length){box.innerHTML='<div class="empty"><h2>לא נמצאו עובדים</h2><p>נסה חיפוש אחר, או הסר את הסינון.</p></div>';return}
   const cq=curQ();const laps=[];let y=cq.y,qq=cq.q;for(let i=0;i<4;i++){laps.unshift(y*10+qq);qq--;if(!qq){qq=4;y--;}}
-  const row=e=>{const ld=lastDate(e),st=isStale(e),g=openGoals(e),keys=new Set(notesFor(e.id).map(n=>quarterOf(n.date).key));
-    return '<button class="erow" data-emp="'+esc(e.id)+'">'+ava(e)+
-      '<span style="min-width:0"><span class="nm" style="display:block">'+esc(e.name)+(e.example?' <span class="example">דוגמה</span>':'')+'</span><span class="sb" style="display:block">'+esc([e.role,e.team].filter(Boolean).join(" · ")||"ללא תפקיד")+'</span></span>'+
-      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'+(g?'<span class="gpill">'+g+' יעדים פתוחים</span>':'')+'<span class="upd'+(st?' stale':'')+'">'+(ld?'עודכן '+fmtDate(ld):'אין נקודות')+'</span></span>'+
+  const row=(e,a)=>{const ld=lastDate(e),st=isStale(e),g=openGoals(e),keys=new Set(notesFor(e.id).map(n=>quarterOf(n.date).key));
+    const asg=asgOf(e), other=a?asg.filter(x=>x!==a):[];
+    const line=a?(a.role||"")+(other.length?'  ·  גם: '+other.map(x=>[x.role,asgPath(x)].filter(Boolean).join(" · ")).join(", "):""):asgLine(e);
+    return '<button class="erow'+(isActive(e)?'':' off')+'" data-emp="'+esc(e.id)+'">'+ava(e)+
+      '<span style="min-width:0"><span class="nm" style="display:block">'+ldot(e)+esc(e.name)+' '+statusPill(e)+'</span><span class="sb" style="display:block">'+esc(line||"ללא תפקיד")+'</span></span>'+
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'+(g?'<span class="gpill">'+g+' יעדים פתוחים</span>':'')+'<span class="upd'+(st&&isActive(e)?' stale':'')+'">'+(ld?'עודכן '+fmtDate(ld):'אין נקודות')+'</span></span>'+
       '<span class="laps" title="נקודות ב-4 הרבעונים האחרונים">'+laps.map(k=>'<i class="'+(keys.has(k)?'on':'')+'"></i>').join("")+'</span>'+
       '<span class="chev" aria-hidden="true">‹</span></button>'};
-  const group = ui.fsort==="name" && !q && !ui.fteam;
-  let html='<p class="rcount">'+list.length+(list.length===1?' עובד':' עובדים')+'</p><div class="elist">';
+  const group = ui.fsort==="name" && !q;
+  let html='<p class="rcount">'+list.length+(list.length===1?' עובד':' עובדים')+(group?' · מי שמשויך לכמה מקומות מופיע בכל אחד מהם':'')+'</p><div class="elist">';
   if(group){
-    const gs={};list.forEach(e=>{const t=(e.team||"").trim()||"ללא צוות";(gs[t]=gs[t]||[]).push(e)});
-    Object.keys(gs).sort((a,b)=>a==="ללא צוות"?1:b==="ללא צוות"?-1:a.localeCompare(b,"he")).forEach(t=>{html+='<div class="ghead"><span>'+esc(t)+'</span><span>'+gs[t].length+'</span></div>'+gs[t].map(row).join("")});
-  } else html+=list.map(row).join("");
+    const gs={};
+    list.forEach(e=>{const asg=asgOf(e);const hits=asg.length?asg.filter(asgMatch):[];
+      if(!asg.length){(gs["ללא שיוך"]=gs["ללא שיוך"]||{d:"ת",items:[]}).items.push([e,null]);return}
+      hits.forEach(a=>{const k=asgPath(a)||"ללא שיוך";(gs[k]=gs[k]||{d:a.dept,items:[]}).items.push([e,a])});});
+    Object.keys(gs).sort((a,b)=>a==="ללא שיוך"?1:b==="ללא שיוך"?-1:(deptRank(gs[a].d)-deptRank(gs[b].d))||a.localeCompare(b,"he"))
+      .forEach(k=>{html+='<div class="ghead"><span>'+esc(k)+'</span><span>'+gs[k].items.length+'</span></div>'+gs[k].items.map(([e,a])=>row(e,a)).join("")});
+  } else html+=list.map(e=>row(e,null)).join("");
   box.innerHTML=html+'</div>';
   box.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>go("emp",b.dataset.emp));
 }
@@ -677,6 +920,14 @@ function card(e){
   '</button>';
 }
 
+const DEVF=[["manager","מנהל/ת ישיר/ה"],["horizon","אופק מקצועי"],["potential","פוטנציאל"],["risk","רמת סיכון"],["lastTalk","שיחת התפתחות אחרונה"],["devAction","פעולת פיתוח נדרשת",1],["mainGoal","יעד / משימה מרכזית",1],["devNotes","הערות",1]];
+function devPanel(e){
+  const d=e.dev||{};const f=DEVF.filter(([k])=>d[k]);
+  if(!f.length&&!e.adminNote) return '';
+  return '<section class="devp"><h3>פרופיל פיתוח'+(canWrite?'<button class="btn ghost" id="editDev" style="padding:3px 10px;font-size:13px">עריכה</button>':'')+'</h3><div class="devgrid">'+
+    f.map(([k,l,w])=>'<div'+(w?' class="wide"':'')+'><span>'+l+'</span><b>'+esc(k==="lastTalk"&&/^\d{4}-\d\d-\d\d$/.test(d[k])?fmtDate(d[k]):d[k])+'</b></div>').join("")+
+    (e.adminNote?'<div class="wide"><span>הערה מרשימת השכר</span><b>'+esc(e.adminNote)+'</b></div>':'')+'</div></section>';
+}
 function pstat(v,l,hl){return '<div class="pstat'+(hl?' hl':'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
 function noteMeta(n){
   return '<span class="tag" data-c="'+esc(n.cat)+'">'+esc(CATS[n.cat]||"כללי")+'</span>'+
@@ -693,17 +944,27 @@ function renderEmp(e){
 
   let html='<div class="emp-wrap">'+crumbs([{label:"בית",to:"home"},{label:"מציאת עובד",to:"find"},{label:e.name}])+
     '<section class="phead"><div class="phead-top">'+ava(e)+
-    '<div class="pmain"><h1>'+esc(e.name)+(e.example?' <span class="example">דוגמה</span>':'')+'</h1><div class="sub">'+
-      (e.role?'<span>'+esc(e.role)+'</span>':'')+(e.team?'<span>'+esc(e.team)+'</span>':'')+(e.start?'<span>בארגון מאז '+fmtDate(e.start)+'</span>':'')+
-      (!e.role&&!e.team&&!e.start?'<span>לא הוזנו פרטים</span>':'')+'</div></div>'+
-    '<div class="pacts"><button class="btn primary" id="sumBtn">סיכום רבעון</button>'+(canWrite?'<button class="btn" id="editEmp">עריכת פרטים</button>':'')+'</div></div>'+
-    '<div class="pstats">'+pstat(all.length,"נקודות בסך הכול")+pstat(thisQ,"ברבעון הנוכחי")+pstat(openG.length,"יעדים פתוחים",openG.length>0)+pstat(all.length?fmtDate(all[0].date):"—","עדכון אחרון")+'</div></section>'+
+    '<div class="pmain"><h1>'+esc(e.name)+' '+statusPill(e)+'</h1>'+
+      '<div class="asg">'+(asgOf(e).length?asgOf(e).map(a=>'<span class="asg-chip"><b>'+esc(a.role||"ללא תפקיד")+'</b>'+(asgPath(a)?'<span>'+esc(asgPath(a))+'</span>':'')+'</span>').join(""):'<span class="asg-chip"><span>ללא שיוך</span></span>')+'</div>'+
+      '<div class="sub" style="margin-top:6px">'+(e.start?'<span>בארגון מאז '+fmtDate(e.start)+'</span>':'')+(e.classification?'<span>סיווג: '+esc(e.classification)+'</span>':'')+(e.empNo?'<span>מס\' עובד '+esc(e.empNo)+'</span>':'')+(e.orgEmail?'<span dir="ltr">'+esc(e.orgEmail)+'</span>':'')+'</div></div>'+
+    '<div class="pacts" style="flex-direction:column;align-items:flex-end;gap:10px"><div class="lightwrap" style="align-items:flex-end">'+
+      (canWrite?'<button class="light" id="lightBtn" data-l="'+lightOf(e)+'" aria-label="רמזור: '+(lightOf(e)?LIGHT[lightOf(e)].l:"לא הוגדר")+'. לחיצה לעדכון"><i></i><i></i><i></i></button>':'<span class="light" data-l="'+lightOf(e)+'"><i></i><i></i><i></i></span>')+
+      '<small>'+(lightOf(e)?esc(LIGHT[lightOf(e)].l)+(e.lightNote?' · '+esc(e.lightNote):'')+(e.lightAt?' · '+fmtDate(e.lightAt):''):'רמזור לא הוגדר')+'</small></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn primary" id="sumBtn">סיכום רבעון</button>'+(canWrite?'<button class="btn" id="editEmp">עריכת פרטים</button>':'')+'</div></div></div>'+
+    '<div class="pstats">'+pstat(all.length,"נקודות בסך הכול")+pstat(thisQ,"ברבעון הנוכחי")+pstat(openG.length,"יעדים פתוחים",openG.length>0)+pstat(e.trainees!=null&&e.trainees!==""?e.trainees:"—","מתאמנים תחתיו")+pstat(e.groups!=null&&e.groups!==""?e.groups:"—","קבוצות תחתיו")+pstat(all.length?fmtDate(all[0].date):"—","עדכון אחרון")+'</div></section>'+devPanel(e)+
     '<div class="tabs" role="tablist">'+
       '<button class="tab" role="tab" data-tab="timeline" aria-selected="'+(ui.etab==="timeline")+'">ציר זמן<span class="cnt">'+all.length+'</span></button>'+
       '<button class="tab" role="tab" data-tab="goals" aria-selected="'+(ui.etab==="goals")+'">יעדים<span class="cnt">'+goalsAll.length+'</span></button>'+
+      Object.entries(REC).filter(([t])=>t!=="fb").map(([t,d])=>'<button class="tab" role="tab" data-tab="'+d.tab+'" aria-selected="'+(ui.etab===d.tab)+'">'+d.label+'<span class="cnt">'+recsFor(e.id,t).length+'</span></button>').join("")+
+      '<button class="tab" role="tab" data-tab="metrics" aria-selected="'+(ui.etab==="metrics")+'">מדדים<span class="cnt">'+recsFor(e.id,"metric").length+'</span></button>'+
+      '<button class="tab" role="tab" data-tab="feedback" aria-selected="'+(ui.etab==="feedback")+'">משובים וחניכה<span class="cnt">'+recsFor(e.id,"fb").length+'</span></button>'+
     '</div>';
 
-  if(ui.etab==="goals"){
+  if(TABREC[ui.etab]){
+    html+=recTab(e,TABREC[ui.etab]);
+  } else if(ui.etab==="metrics"){
+    html+=metricsTab(e);
+  } else if(ui.etab==="goals"){
     if(!goalsAll.length){
       html+='<div class="empty"><h2>עוד לא הוגדרו יעדים</h2><p>יעד שתרשום על '+esc(first)+' יופיע כאן, ותוכל לסמן אותו כהושג או לא הושג לקראת הפגישה הבאה.</p>'+
         (canWrite?'<div class="row"><button class="btn primary" id="addGoal"><span class="plus">+</span> הוספת יעד</button></div>':'')+'</div>';
@@ -751,7 +1012,15 @@ function renderEmp(e){
   bindCrumbs();
   document.getElementById("sumBtn").onclick=()=>{ui.sumQ=null;go("sum",e.id)};
   const ed=document.getElementById("editEmp"); if(ed) ed.onclick=()=>empModal(e);
+  const edv=document.getElementById("editDev"); if(edv) edv.onclick=()=>empModal(e,true);
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ui.etab=b.dataset.tab;renderEmp(e)});
+  const lb=document.getElementById("lightBtn"); if(lb) lb.onclick=()=>lightModal(e);
+  app.querySelectorAll("[data-addrec]").forEach(b=>b.onclick=()=>recModal(e,b.dataset.addrec));
+  app.querySelectorAll("[data-editrec]").forEach(b=>b.onclick=()=>{const r=recs.find(x=>x.id===b.dataset.editrec);if(r)(r.type==="metric"?metricModal(e,r):recModal(e,r.type,r))});
+  app.querySelectorAll("[data-delrec]").forEach(b=>b.onclick=()=>{const r=recs.find(x=>x.id===b.dataset.delrec);if(!r)return;
+    confirmModal("למחוק את ה"+(r.type==="metric"?"מדידה":REC[r.type].one)+"?",(r.fileId?"גם הקובץ המצורף יימחק. ":"")+"המחיקה סופית.","מחיקה",async()=>{await col.doc(r.id).delete();if(r.fileId&&assetsApi)assetsApi.delete(r.fileId).catch(()=>{});toast("נמחק")})});
+  const am=document.getElementById("addMetric"); if(am) am.onclick=()=>metricModal(e);
+  const dm=document.getElementById("defMetrics"); if(dm) dm.onclick=metricDefsModal;
   app.querySelectorAll("#addGoal").forEach(b=>b.onclick=()=>{ui.etab="timeline";ui.composeOpen=true;ui.composeCat="goal";renderEmp(e);const t=document.getElementById("noteText");if(t)t.focus()});
   const qo=document.getElementById("qcOpen"); if(qo) qo.onclick=()=>{ui.composeOpen=true;renderEmp(e);const t=document.getElementById("noteText");if(t)t.focus()};
   const qx=document.getElementById("qcCancel"); if(qx) qx.onclick=()=>{ui.composeOpen=false;ui.composeText="";ui.composeDate=today();renderEmp(e)};
@@ -766,6 +1035,124 @@ function renderEmp(e){
 }
 
 /* ---------- goals ---------- */
+function recTab(e,type){
+  const d=REC[type],list=recsFor(e.id,type),first=e.name.split(" ")[0];
+  let h='<div class="recbar"><p>'+esc(d.intro)+'</p>'+(canWrite?'<button class="btn primary" data-addrec="'+type+'"><span class="plus">+</span> הוספת '+d.one+'</button>':'')+'</div>';
+  if(!list.length) return h+'<div class="empty"><h2>עוד אין '+d.label+'</h2><p>'+(canWrite?'לחיצה על "הוספת '+d.one+'" תוסיף את הראשון ל'+esc(first)+'.':'כשיתווספו '+d.label+' הם יופיעו כאן.')+'</p></div>';
+  return h+'<div class="reclist">'+list.map(r=>{
+    const extra=d.fields.filter(([k,,t])=>t!=="textarea"&&!["title","name","kind","date","by","issuer"].includes(k)&&r[k]).map(([k,l,t])=>'<span>'+l+': '+(t==="date"?fmtDate(r[k]):esc(r[k]))+'</span>').join("");
+    const body=d.fields.filter(([,,t])=>t==="textarea").map(([k])=>r[k]?'<p class="note-text">'+esc(r[k])+'</p>':'').join("");
+    return '<article class="rec"><div class="rec-top"><b>'+esc(d.head(r)||d.one)+'</b>'+(d.tag(r)?'<span class="kind">'+esc(d.tag(r))+'</span>':'')+(type==="cert"?certBadge(r):'')+
+      (canWrite?'<span class="rec-acts"><button class="btn ghost" data-editrec="'+esc(r.id)+'">עריכה</button><button class="btn ghost danger" data-delrec="'+esc(r.id)+'">מחיקה</button></span>':'')+'</div>'+
+      '<div class="rec-meta">'+(r.date?'<span>'+fmtDate(r.date)+'</span>':'')+extra+(r.authorUser?'<span>הוזן ע״י <bdi dir="ltr">'+esc(r.authorUser)+'</bdi></span>':'')+'</div>'+body+fileLink(r)+'</article>'}).join("")+'</div>';
+}
+function metricsTab(e){
+  const defs=mdefs(),list=recsFor(e.id,"metric");
+  let h='<div class="recbar"><p>תוצאות אימון המדדים של העובד לאורך זמן. כל שורה היא מדידה אחת.</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+
+    (isOwner?'<button class="btn" id="defMetrics">הגדרת מדדים</button>':'')+(canWrite?'<button class="btn primary" id="addMetric"><span class="plus">+</span> הוספת מדידה</button>':'')+'</div></div>';
+  if(!list.length) return h+'<div class="empty"><h2>עוד אין מדידות</h2><p>המדדים שמוגדרים כרגע: '+esc(defs.map(d=>d.l).join(", "))+'. '+(isOwner?'אפשר לשנות אותם ב"הגדרת מדדים".':'')+'</p></div>';
+  const chrono=list.slice().reverse();
+  const last=list[0];
+  h+='<div class="mlast">'+defs.map(d=>{const v=last.vals&&last.vals[d.k];return '<div><span>'+esc(d.l)+'</span><b>'+mfmt(d,v)+'</b><small>'+esc(d.u||"")+' · '+fmtDate(last.date)+'</small></div>'}).join("")+'</div>';
+  const arrow=(d,r)=>{const i=chrono.indexOf(r);if(i<1)return "";const a=mval(d,r.vals&&r.vals[d.k]);let b=null;for(let j=i-1;j>=0&&b==null;j--)b=mval(d,chrono[j].vals&&chrono[j].vals[d.k]);
+    if(a==null||b==null||a===b)return "";const better=d.low?a<b:a>b;return '<span class="'+(better?"up":"down")+'" title="'+(better?"שיפור":"ירידה")+' לעומת המדידה הקודמת">'+(better?"▲":"▼")+'</span>'};
+  h+='<div class="mtable-wrap"><table class="mtable"><thead><tr><th>תאריך</th>'+defs.map(d=>'<th>'+esc(d.l)+(d.u?' <span style="font-weight:400">('+esc(d.u)+')</span>':'')+'</th>').join("")+'<th>הערות</th>'+(canWrite?'<th></th>':'')+'</tr></thead><tbody>'+
+    list.map(r=>'<tr><td>'+fmtDate(r.date)+'</td>'+defs.map(d=>'<td>'+mfmt(d,r.vals&&r.vals[d.k])+arrow(d,r)+'</td>').join("")+'<td style="white-space:normal;min-width:120px">'+esc(r.notes||"")+'</td>'+
+      (canWrite?'<td><button class="btn ghost" data-editrec="'+esc(r.id)+'">עריכה</button><button class="btn ghost danger" data-delrec="'+esc(r.id)+'">מחיקה</button></td>':'')+'</tr>').join("")+'</tbody></table></div>';
+  return h;
+}
+function fieldHtml([k,l,t,req,opts],v){
+  const lab=l+(req?' *':'');
+  if(t==="select") return '<label class="f">'+lab+'<select class="inp" id="r_'+k+'">'+opts.map(o=>'<option value="'+esc(o)+'"'+(o===(v||"")?' selected':'')+'>'+esc(o||"—")+'</option>').join("")+'</select></label>';
+  if(t==="textarea") return '<label class="f">'+lab+'<textarea class="inp" id="r_'+k+'" style="min-height:90px">'+esc(v||"")+'</textarea></label>';
+  return '<label class="f">'+lab+'<input class="inp" id="r_'+k+'" type="'+t+'" value="'+esc(v||"")+'"></label>';
+}
+function recModal(e,type,r){
+  const d=REC[type],isNew=!r;r=r||{date:today()};
+  const canFile=!!assetsApi;
+  let file=null,removeFile=false;
+  openModal('<h2>'+(isNew?'הוספת '+d.one:'עריכת '+d.one)+' · '+esc(e.name)+'</h2>'+d.fields.map(f=>fieldHtml(f,r[f[0]])).join("")+
+    '<div class="filepick"><b style="font-size:14px">קובץ מצורף'+(d.file==="required"?' *':' (לא חובה)')+'</b>'+
+      (r.fileId?'<div id="r_cur">'+fileLink(r)+' <button class="btn ghost danger" id="r_rmfile" style="padding:3px 10px;font-size:13px">הסרת הקובץ</button></div>':'')+
+      (canFile?'<input type="file" id="r_file" accept="application/pdf,.pdf,image/*"><span class="hint">PDF או תמונה, עד 8MB</span>':'<span class="hint">אין לך הרשאה להעלות קבצים. בקש מבעל המערכת הרשאת עריכה.</span>')+'</div>'+
+    '<p class="err" id="r_err"></p><div class="row"><button class="btn ghost" id="r_cancel">ביטול</button><button class="btn primary" id="r_save">שמירה</button></div>',
+  ov=>{
+    ov.querySelector("#r_cancel").onclick=closeModal;
+    const fi=ov.querySelector("#r_file"); if(fi) fi.onchange=()=>{file=fi.files[0]||null};
+    const rm=ov.querySelector("#r_rmfile"); if(rm) rm.onclick=()=>{removeFile=true;ov.querySelector("#r_cur").innerHTML='<span class="hint">הקובץ יוסר בשמירה</span>'};
+    ov.querySelector("#r_save").onclick=async()=>{
+      const er=ov.querySelector("#r_err"),btn=ov.querySelector("#r_save");er.textContent="";
+      const data={};for(const [k,l,,req] of d.fields){const v=ov.querySelector("#r_"+k).value.trim();if(req&&!v){er.textContent="צריך למלא: "+l;return}data[k]=v}
+      const hasFile=file||(r.fileId&&!removeFile);
+      if(d.file==="required"&&!hasFile){er.textContent="צריך לצרף קובץ";return}
+      if(file&&file.size>8*1024*1024){er.textContent="הקובץ גדול מ-8MB. אפשר לכווץ אותו ולנסות שוב";return}
+      btn.disabled=true;btn.textContent=file?"מעלה קובץ…":"שומר…";
+      const old=r.fileId;
+      try{
+        if(file){const up=await assetsApi.upload(file,{employeeId:e.id});data.fileId=up.id;data.fileChunks=up.chunks;data.fileUrl="";data.fileName=file.name;data.fileSize=up.sizeBytes||file.size}
+        else if(removeFile){data.fileId="";data.fileChunks=0;data.fileUrl="";data.fileName="";data.fileSize=0}
+      }catch(err){btn.disabled=false;btn.textContent="שמירה";er.textContent=err&&err.code==="permission-denied"?"אין לך הרשאה להעלות קובץ לעובד הזה":"העלאת הקובץ לא הצליחה. ודא שזה PDF או תמונה ונסה שוב";return}
+      const ok=await write(()=>isNew?col.add({type,employeeId:e.id,...data,createdAt:Date.now(),authorUser:authed}):col.doc(r.id).update({...data,updatedAt:Date.now()}),"נשמר");
+      btn.disabled=false;btn.textContent="שמירה";
+      if(ok){if(old&&(file||removeFile)&&assetsApi)assetsApi.delete(old).catch(()=>{});closeModal();if(view.page==="emp")render()}
+    };
+  });
+}
+function metricModal(e,r){
+  const defs=mdefs(),isNew=!r;r=r||{date:today(),vals:{}};
+  openModal('<h2>'+(isNew?'הוספת מדידה':'עריכת מדידה')+' · '+esc(e.name)+'</h2>'+
+    '<label class="f">תאריך המדידה *<input class="inp" id="m_date" type="date" value="'+esc(r.date)+'"></label>'+
+    '<div class="grid2">'+defs.map(d=>'<label class="f">'+esc(d.l)+(d.u?' ('+esc(d.u)+')':'')+'<input class="inp ltr" id="mv_'+esc(d.k)+'" inputmode="'+(d.t==="time"?"text":"decimal")+'" placeholder="'+(d.t==="time"?"12:30":"0")+'" value="'+esc((r.vals||{})[d.k]??"")+'"></label>').join("")+'</div>'+
+    '<label class="f">הערות<input class="inp" id="m_notes" value="'+esc(r.notes||"")+'"></label>'+
+    '<p class="err" id="m_err"></p><div class="row"><button class="btn ghost" id="m_cancel">ביטול</button><button class="btn primary" id="m_save">שמירה</button></div>',
+  ov=>{
+    ov.querySelector("#m_cancel").onclick=closeModal;
+    ov.querySelector("#m_save").onclick=async()=>{
+      const er=ov.querySelector("#m_err"),date=ov.querySelector("#m_date").value;
+      if(!date){er.textContent="צריך לבחור תאריך";return}
+      const vals={};for(const d of defs){const v=ov.querySelector("#mv_"+CSS.escape(d.k)).value.trim();if(!v)continue;
+        if(mval(d,v)==null){er.textContent=d.l+": "+(d.t==="time"?"כתוב זמן בפורמט דקות:שניות, למשל 12:30":"צריך להיות מספר");return}vals[d.k]=v}
+      if(!Object.keys(vals).length){er.textContent="צריך למלא לפחות מדד אחד";return}
+      const data={date,vals,notes:ov.querySelector("#m_notes").value.trim()};
+      if(await write(()=>isNew?col.add({type:"metric",employeeId:e.id,...data,createdAt:Date.now(),authorUser:authed}):col.doc(r.id).update(data),"המדידה נשמרה")){closeModal();if(view.page==="emp")render()}
+    };
+  });
+}
+function metricDefsModal(){
+  let rows=mdefs().map(d=>({...d}));
+  openModal('<h2>הגדרת מדדים</h2><p class="hint">המדדים כאן משותפים לכל העובדים. מדד שמסומן "פחות זה טוב" (כמו זמן ריצה) מסומן כשיפור כשהתוצאה יורדת.</p><div class="mdefs" id="md_rows"></div>'+
+    '<button class="btn ghost" id="md_add">+ הוספת מדד</button><p class="err" id="md_err"></p>'+
+    '<div class="row"><button class="btn ghost" id="md_cancel">ביטול</button><button class="btn primary" id="md_save">שמירה</button></div>',
+  ov=>{
+    const box=ov.querySelector("#md_rows");
+    const sync=()=>box.querySelectorAll(".mdef").forEach((el,i)=>{rows[i]={...rows[i],l:el.querySelector("[data-f=l]").value.trim(),u:el.querySelector("[data-f=u]").value.trim(),t:el.querySelector("[data-f=t]").value,low:el.querySelector("[data-f=t]").value==="time"||el.querySelector("[data-f=low]").checked}});
+    const draw=()=>{box.innerHTML=rows.map((d,i)=>'<div class="mdef"><label class="f">שם המדד<input class="inp" data-f="l" value="'+esc(d.l)+'"></label>'+
+      '<label class="f">יחידה<input class="inp" data-f="u" value="'+esc(d.u||"")+'"></label>'+
+      '<label class="f">סוג<select class="inp" data-f="t"><option value="num"'+(d.t!=="time"?" selected":"")+'>מספר</option><option value="time"'+(d.t==="time"?" selected":"")+'>זמן (דק׳:שנ׳)</option></select>'+
+      '<span style="font-weight:400;font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-f="low"'+(d.low?" checked":"")+'> פחות זה טוב</span></label>'+
+      '<button class="btn ghost danger" data-rm="'+i+'" aria-label="הסרת מדד">✕</button></div>').join("");
+      box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{sync();rows.splice(+b.dataset.rm,1);draw()});};
+    draw();
+    ov.querySelector("#md_add").onclick=()=>{sync();rows.push({k:"m"+Date.now().toString(36),l:"",u:"",t:"num"});draw()};
+    ov.querySelector("#md_cancel").onclick=closeModal;
+    ov.querySelector("#md_save").onclick=async()=>{sync();const er=ov.querySelector("#md_err");
+      if(rows.some(d=>!d.l)){er.textContent="לכל מדד צריך שם";return}
+      if(await write(()=>col.doc("cfg-metrics").set({type:"config",metrics:rows,updatedAt:Date.now(),by:authed}),"המדדים עודכנו")){closeModal();render()}};
+  });
+}
+function lightModal(e){
+  let pick=lightOf(e);
+  openModal('<h2>רמזור · '+esc(e.name)+'</h2><div class="lpick">'+Object.entries(LIGHT).map(([k,v])=>'<button data-lp="'+k+'" aria-pressed="'+(pick===k)+'"><i style="background:'+v.c+'"></i>'+v.l+'<small>'+v.d+'</small></button>').join("")+'</div>'+
+    '<label class="f">סיבה / הערה קצרה<input class="inp" id="l_note" value="'+esc(e.lightNote||"")+'" placeholder="למשל: עומס בבייס, צריך שיחה"></label>'+
+    '<div class="row">'+(pick?'<button class="btn ghost" id="l_clear" style="margin-inline-end:auto">ניקוי</button>':'')+'<button class="btn ghost" id="l_cancel">ביטול</button><button class="btn primary" id="l_save">שמירה</button></div>',
+  ov=>{
+    ov.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>{pick=b.dataset.lp;ov.querySelectorAll("[data-lp]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    ov.querySelector("#l_cancel").onclick=closeModal;
+    const save=async(l)=>{if(await write(()=>col.doc(e.id).update({light:l,lightNote:l?ov.querySelector("#l_note").value.trim():"",lightAt:today(),lightBy:authed}),"הרמזור עודכן")){closeModal();render()}};
+    const c=ov.querySelector("#l_clear"); if(c) c.onclick=()=>save("");
+    ov.querySelector("#l_save").onclick=()=>{if(!pick)return toast("בחר צבע");save(pick)};
+  });
+}
 function goalBtns(n){
   if(!canWrite) return '<span class="gs" data-s="'+gsOf(n)+'">'+GS[gsOf(n)]+'</span>';
   const s=gsOf(n);
@@ -845,7 +1232,7 @@ function aiFormat(t){
 function aiPrompt(e,key){
   const d=sumData(e,key),q=keyToQ(key);
   const line=n=>"- ["+fmtDate(n.date)+"] "+n.text.replace(/\s+/g," ").trim()+(n.authorUser?" (נכתב ע\"י "+n.authorUser+")":"");
-  let data="עובד/ת: "+e.name+"\nתפקיד: "+(e.role||"לא צוין")+"\nצוות/סניף: "+(e.team||"לא צוין")+(e.start?"\nבארגון מאז: "+fmtDate(e.start):"")+"\nתקופה: "+qName(q)+"\n\n";
+  let data="עובד/ת: "+e.name+"\nשיוכים בארגון: "+asgLine(e)+(e.start?"\nבארגון מאז: "+fmtDate(e.start):"")+"\nתקופה: "+qName(q)+"\n\n";
   const titles={strength:"חוזקות",win:"הישגים",improve:"נקודות לשיפור",general:"הערות כלליות"};
   ["strength","win","improve","general"].forEach(c=>{const l=d.by[c];data+=titles[c]+":\n"+(l.length?l.slice().reverse().map(line).join("\n"):"- (לא נרשם)")+"\n\n"});
   data+="יעדים שנקבעו ברבעון:\n"+(d.goalsQ.length?d.goalsQ.slice().reverse().map(n=>line(n)+" | סטטוס: "+GS[gsOf(n)]).join("\n"):"- (לא נקבעו)")+"\n\n";
@@ -969,7 +1356,7 @@ function textModal(t){
 async function write(fn,okMsg){
   try{await fn(); if(okMsg) toast(okMsg); return true;}
   catch(err){
-    if(err&&(err.code==="invalid_argument"||err.code==="permission-denied")){toast("אין לך הרשאה לשמור כאן")}
+    if(err&&(err.code==="invalid_argument"||err.code==="permission-denied")){toast("אין לך הרשאה לשמור כאן. אפשר לשמור רק עובדים מהמחלקות שלך")}
     else if(err&&(err.code==="quota_exceeded"||err.code==="resource-exhausted")) toast("הגעת למגבלת האחסון. מחק נקודות ישנות כדי לפנות מקום.");
     else toast("השמירה לא הצליחה, נסה שוב");
     return false;
@@ -1007,21 +1394,46 @@ function openModal(html,bind){
   bind(ov);
   const f=ov.querySelector("input,textarea,button");if(f)f.focus();
 }
-function empModal(e){
+function empModal(e,openDev){
   const isNew=!e; e=e||{};
+  let rows=asgOf(e).map(a=>({...a})); if(!rows.length) rows=[{role:"",dept:"",sub:""}];
+  const dv=e.dev||{};
   let photoBlob=null, photoRemoved=false;
   const canPhoto=true;
   openModal('<h2>'+(isNew?'הוספת עובד':'עריכת פרטי עובד')+'</h2>'+
     (canPhoto?'<div class="photo-pick"><span id="m_pv">'+ava(e)+'</span><div class="pbtns"><label class="btn" for="m_photo">'+(e.photoData?'החלפת תמונה':'הוספת תמונה')+'</label><input type="file" id="m_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/*">'+
       '<button class="btn ghost" id="m_rmphoto"'+(e.photoData?'':' hidden')+'>הסרת תמונה</button><span class="hint">לא חובה. JPG או PNG</span></div></div>':'')+
     '<label class="f">שם מלא<input class="inp" id="m_name" value="'+esc(e.name)+'" autocomplete="off"></label>'+
-    '<div class="grid2"><label class="f">תפקיד<input class="inp" id="m_role" value="'+esc(e.role)+'"></label>'+
-    '<label class="f">צוות / סניף<input class="inp" id="m_team" value="'+esc(e.team)+'"></label></div>'+
-    '<label class="f">תאריך תחילת עבודה (לא חובה)<input class="inp" id="m_start" type="date" value="'+esc(e.start)+'"></label>'+
+    '<div><div class="alabel" style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:6px">שיוכים בארגון</div><div id="m_asg" style="display:flex;flex-direction:column;gap:10px"></div>'+
+    '<button class="btn ghost" id="m_addasg" style="margin-top:6px">+ הוספת שיוך נוסף</button>'+
+    '<datalist id="dl_dept">'+[...new Set(employees.flatMap(asgOf).map(a=>a.dept).filter(Boolean))].map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist>'+
+    '<datalist id="dl_sub">'+[...new Set(employees.flatMap(asgOf).map(a=>a.sub).filter(Boolean))].map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist></div>'+
+    '<div class="grid2"><label class="f">סטטוס<select class="inp" id="m_status">'+Object.entries(STATUS_LBL).map(([k,l])=>'<option value="'+k+'"'+((e.status||"active")===k?' selected':'')+'>'+esc(l)+'</option>').join("")+'</select></label>'+
+    '<label class="f">תאריך תחילת עבודה<input class="inp" id="m_start" type="date" value="'+esc(e.start)+'"></label></div>'+
+    '<label class="f">מייל ארגוני<input class="inp ltr" id="m_mail" value="'+esc(e.orgEmail)+'"></label>'+
+    '<div class="grid2"><label class="f">כמות מתאמנים תחתיו<input class="inp" id="m_trainees" type="number" min="0" inputmode="numeric" value="'+esc(e.trainees??"")+'"></label>'+
+    '<label class="f">כמות קבוצות תחתיו<input class="inp" id="m_groups" type="number" min="0" inputmode="numeric" value="'+esc(e.groups??"")+'"></label></div>'+
+    '<details class="devedit"'+(openDev?' open':'')+'><summary>פרופיל פיתוח</summary>'+
+      '<div class="grid2"><label class="f">מנהל/ת ישיר/ה<input class="inp" id="d_manager" value="'+esc(dv.manager)+'"></label><label class="f">אופק מקצועי<input class="inp" id="d_horizon" value="'+esc(dv.horizon)+'"></label></div>'+
+      '<div class="grid2"><label class="f">פוטנציאל<input class="inp" id="d_potential" value="'+esc(dv.potential)+'"></label><label class="f">רמת סיכון<input class="inp" id="d_risk" value="'+esc(dv.risk)+'"></label></div>'+
+      '<label class="f">שיחת התפתחות אחרונה<input class="inp" id="d_lastTalk" type="date" value="'+esc(/^\d{4}-\d\d-\d\d$/.test(dv.lastTalk||"")?dv.lastTalk:"")+'"></label>'+
+      '<label class="f">פעולת פיתוח נדרשת<input class="inp" id="d_devAction" value="'+esc(dv.devAction)+'"></label>'+
+      '<label class="f">יעד / משימה מרכזית<input class="inp" id="d_mainGoal" value="'+esc(dv.mainGoal)+'"></label>'+
+      '<label class="f">הערות<input class="inp" id="d_devNotes" value="'+esc(dv.devNotes)+'"></label>'+
+    '</details>'+
     '<div class="row">'+(isNew?'':'<button class="btn danger" id="m_del" style="margin-inline-end:auto">מחיקת עובד</button>')+
     '<button class="btn ghost" id="m_cancel">ביטול</button><button class="btn primary" id="m_save">'+(isNew?'הוספה':'שמירה')+'</button></div>',
   ov=>{
     ov.querySelector("#m_cancel").onclick=closeModal;
+    const box=ov.querySelector("#m_asg");
+    const sync=()=>box.querySelectorAll(".arow").forEach((r,i)=>{rows[i]={role:r.querySelector("[data-k=role]").value.trim(),dept:r.querySelector("[data-k=dept]").value.trim(),sub:r.querySelector("[data-k=sub]").value.trim()}});
+    const draw=()=>{box.innerHTML=rows.map((a,i)=>'<div class="arow"><label class="f">תפקיד<input class="inp" data-k="role" value="'+esc(a.role)+'" placeholder="מאמן"></label>'+
+      '<label class="f">מחלקה<input class="inp" data-k="dept" list="dl_dept" value="'+esc(a.dept)+'" placeholder="ליבה"></label>'+
+      '<label class="f">תת-מחלקה / בייס<input class="inp" data-k="sub" list="dl_sub" value="'+esc(a.sub)+'" placeholder="בייסים"></label>'+
+      (rows.length>1?'<button class="btn ghost danger" data-rmasg="'+i+'" aria-label="הסרת שיוך">✕</button>':'<span></span>')+'</div>').join("");
+      box.querySelectorAll("[data-rmasg]").forEach(b=>b.onclick=()=>{sync();rows.splice(+b.dataset.rmasg,1);draw()});};
+    draw();
+    ov.querySelector("#m_addasg").onclick=()=>{sync();if(rows.length>=4)return toast("אפשר עד 4 שיוכים");rows.push({role:"",dept:"",sub:""});draw();box.querySelector(".arow:last-child input").focus()};
     const pf=ov.querySelector("#m_photo"),pv=ov.querySelector("#m_pv"),rm=ov.querySelector("#m_rmphoto");
     if(pf) pf.onchange=async()=>{
       const f=pf.files&&pf.files[0];if(!f)return;
@@ -1034,7 +1446,14 @@ function empModal(e){
       const saveBtn=ov.querySelector("#m_save");
       const name=ov.querySelector("#m_name").value.trim();
       if(!name){toast("צריך למלא שם");ov.querySelector("#m_name").focus();return}
-      const data={name,role:ov.querySelector("#m_role").value.trim(),team:ov.querySelector("#m_team").value.trim(),start:ov.querySelector("#m_start").value};
+      sync();
+      const asg=rows.filter(a=>a.role||a.dept||a.sub);
+      const a0=asg[0]||{role:"",dept:"",sub:""};
+      const dev={};["manager","horizon","potential","risk","lastTalk","devAction","mainGoal","devNotes"].forEach(k=>{const v=ov.querySelector("#d_"+k).value.trim();if(v)dev[k]=v});
+      const stv=ov.querySelector("#m_status").value;
+      const data={name,assignments:asg,role:a0.role,team:asgPath(a0),status:stv,statusText:STATUS_LBL[stv],start:ov.querySelector("#m_start").value,orgEmail:ov.querySelector("#m_mail").value.trim(),dev,
+        trainees:ov.querySelector("#m_trainees").value===""?"":Math.max(0,parseInt(ov.querySelector("#m_trainees").value,10)||0),
+        groups:ov.querySelector("#m_groups").value===""?"":Math.max(0,parseInt(ov.querySelector("#m_groups").value,10)||0)};
       if(photoBlob) data.photoData=photoBlob;
       else if(photoRemoved) data.photoData="";
       if(isNew){
@@ -1045,6 +1464,7 @@ function empModal(e){
     const d=ov.querySelector("#m_del");
     if(d) d.onclick=()=>confirmModal("למחוק את "+e.name+"?","העובד וכל "+notesFor(e.id).length+" הנקודות שנרשמו עליו יימחקו לצמיתות.","מחיקה לצמיתות",async()=>{
       for(const n of notesFor(e.id)) await col.doc(n.id).delete();
+      for(const r of recsFor(e.id)) {await col.doc(r.id).delete();if(r.fileId&&assetsApi)assetsApi.delete(r.fileId).catch(()=>{});}
       await col.doc(e.id).delete(); toast("העובד נמחק"); go("find");
     });
   });
@@ -1068,12 +1488,17 @@ function noteModal(n){
 function usersModal(){
   const list=Object.keys(usersCfg).sort();
   openModal('<h2>ניהול משתמשים</h2><p class="hint">רק משתמשים פעילים ברשימה יכולים להיכנס למערכת.</p>'+
-    '<div class="ulist">'+list.map(u=>{const r=usersCfg[u];return '<div class="urow"><b><bdi dir="ltr">'+esc(u)+'</bdi><span class="dn">'+esc(displayName(u))+(r.role==="admin"?' · מנהל מערכת':'')+(r.active?'':' · <span style="color:var(--danger)">מושבת</span>')+'</span></b>'+
-      '<button class="btn ghost" data-ed="'+esc(u)+'">שם תצוגה</button>'+(u===authed?'':(r.active?'<button class="btn ghost danger" data-off="'+esc(u)+'">השבתה</button>':'<button class="btn ghost" data-on="'+esc(u)+'">החזרת גישה</button>'))+'</div>'}).join("")+'</div>'+
+    '<div class="ulist">'+list.map(u=>{const r=usersCfg[u];return '<div class="urow"><b><bdi dir="ltr">'+esc(u)+'</bdi><span class="dn">'+esc(displayName(u))+(r.role==="admin"?' · מנהל מערכת':'')+(r.active?'':' · <span style="color:var(--danger)">מושבת</span>')+'</span><span class="scope">'+esc(r.role==="admin"?"רואה את כל הארגון":scopeText(r))+'</span></b>'+
+      '<button class="btn ghost" data-ed="'+esc(u)+'">עריכה</button>'+(u===authed?'':(r.active?'<button class="btn ghost danger" data-off="'+esc(u)+'">השבתה</button>':'<button class="btn ghost" data-on="'+esc(u)+'">החזרת גישה</button>'))+'</div>'}).join("")+'</div>'+
     '<h2 style="font-size:17px;margin-top:6px" id="u_title">הוספת משתמש</h2>'+
     '<div class="grid2"><label class="f">שם משתמש<input class="inp ltr" id="u_name" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="first.last"></label>'+
     '<label class="f">שם לתצוגה<input class="inp" id="u_disp" autocomplete="off" placeholder="השם הפרטי בעברית"></label></div>'+
     '<label class="f" id="u_passwrap">סיסמה ראשונית (לפחות 8 תווים)<input class="inp ltr" id="u_pass" type="password" autocomplete="new-password"></label>'+
+    '<div class="scopebox" id="u_scopebox"><b style="font-size:14px">אילו עובדים המשתמש רואה</b>'+
+      '<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="u_sc" value="all" checked> כל הארגון (למשל מנכ"ל, פיתוח ארגוני)</label>'+
+      '<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="u_sc" value="some"> רק המחלקות ותתי-המחלקות שבוחרים כאן (עד 10):</label>'+
+      '<div class="scopelist" id="u_scl">'+scopeOptions().map(o=>'<label class="'+(o.includes(" › ")?'subl':'')+'"><input type="checkbox" value="'+esc(o)+'"> '+esc(o.includes(" › ")?o.split(" › ")[1]:o)+'</label>').join("")+'</div>'+
+      '<span class="hint">ההגבלה נאכפת בשרת: משתמש מוגבל לא יכול לקרוא כרטיסים מחוץ למחלקות שלו.</span></div>'+
     '<p class="hint">שלח למשתמש את שם המשתמש והסיסמה. אחרי הכניסה הראשונה הוא יכול להחליף סיסמה בכפתור "החלפת סיסמה".</p>'+
     '<p class="err" id="u_err"></p>'+
     '<div class="row"><button class="btn" id="u_import" style="margin-inline-end:auto">ייבוא נתונים</button><button class="btn ghost" id="u_close">סגירה</button><button class="btn primary" id="u_save">שמירה</button></div>',
@@ -1082,16 +1507,24 @@ function usersModal(){
     let editing=null;
     ov.querySelector("#u_close").onclick=closeModal;
     ov.querySelector("#u_import").onclick=importModal;
-    ov.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editing=b.dataset.ed;nm.value=editing;nm.readOnly=true;ds.value=usersCfg[editing].display||"";
-      ov.querySelector("#u_passwrap").hidden=true;ov.querySelector("#u_title").textContent="שם תצוגה ל-"+editing;ds.focus()});
+    const setScopeUI=r=>{const some=!!(r&&r.scope&&r.scope.all===false);ov.querySelector('input[name=u_sc][value='+(some?"some":"all")+']').checked=true;
+      ov.querySelectorAll("#u_scl input").forEach(c=>c.checked=some&&(r.scope.items||[]).includes(c.value));};
+    ov.querySelectorAll("#u_scl input").forEach(c=>c.onchange=()=>{if(c.checked)ov.querySelector('input[name=u_sc][value=some]').checked=true});
+    const readScope=()=>{const some=ov.querySelector('input[name=u_sc]:checked').value==="some";const items=[...ov.querySelectorAll("#u_scl input:checked")].map(c=>c.value);return {scopeAll:!some,scope:some?items:[]}};
+    ov.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editing=b.dataset.ed;const r=usersCfg[editing];nm.value=editing;nm.readOnly=true;ds.value=r.display||"";
+      ov.querySelector("#u_passwrap").hidden=true;ov.querySelector("#u_title").textContent="עריכת "+editing;setScopeUI(r);
+      ov.querySelector("#u_scopebox").hidden=r.role==="admin";ds.focus()});
     const setActive=async(u,on)=>{try{await db.doc("users/"+usersCfg[u].uid).update({active:on});usersCfg[u].active=on;toast(on?"הגישה הוחזרה":"המשתמש הושבת");usersModal()}catch(e){toast("הפעולה לא הצליחה")}};
     ov.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>setActive(b.dataset.off,false));
     ov.querySelectorAll("[data-on]").forEach(b=>b.onclick=()=>setActive(b.dataset.on,true));
     sv.onclick=async()=>{
       er.textContent="";
-      const disp=ds.value.trim().slice(0,40);
+      const disp=ds.value.trim().slice(0,40),sc=readScope();
+      if(!sc.scopeAll&&!sc.scope.length){er.textContent="בחר לפחות מחלקה אחת, או סמן כל הארגון";return}
+      if(sc.scope.length>10){er.textContent="אפשר לבחור עד 10 מחלקות ותתי-מחלקות";return}
       if(editing){
-        try{await db.doc("users/"+usersCfg[editing].uid).update({display:disp});usersCfg[editing].display=disp;renderTop();toast("שם התצוגה עודכן");usersModal()}catch(e){er.textContent="השמירה לא הצליחה"}
+        const r=usersCfg[editing];const upd=r.role==="admin"||editing===authed?{display:disp}:{display:disp,...sc};
+        try{await db.doc("users/"+r.uid).update(upd);toast("הפרטים עודכנו");usersModal()}catch(e){er.textContent="השמירה לא הצליחה"}
         return;
       }
       const u=nm.value.trim().toLowerCase(),p=pw.value;
@@ -1103,14 +1536,19 @@ function usersModal(){
       try{
         helper=firebase.initializeApp(CFG,"creator-"+Date.now());
         const cred=await helper.auth().createUserWithEmailAndPassword(toEmail(u),p);
-        const rec={username:u,display:disp,role:"member",active:true,createdAt:Date.now(),createdBy:authed};
-        await db.doc("users/"+cred.user.uid).set(rec);usersCfg[u]={...rec,uid:cred.user.uid};
+        const rec={username:u,display:disp,role:"member",active:true,createdAt:Date.now(),createdBy:authed,...sc};
+        await db.doc("users/"+cred.user.uid).set(rec);
+        usersCfg[u]={...rec,uid:cred.user.uid,scope:{all:sc.scopeAll,items:sc.scope}};
         await helper.auth().signOut();
         toast("המשתמש נוסף");usersModal();
       }catch(e){er.textContent=authErr(e);sv.disabled=false;sv.textContent="שמירה";}
       finally{if(helper)helper.delete().catch(()=>{});}
     };
   });
+}
+function scopeOptions(){
+  const m={};allEmployees.flatMap(asgOf).forEach(a=>{if(!a.dept)return;(m[a.dept]=m[a.dept]||new Set());if(a.sub)m[a.dept].add(a.sub)});
+  return Object.keys(m).sort((a,b)=>deptRank(a)-deptRank(b)||a.localeCompare(b,"he")).flatMap(d=>[d,...[...m[d]].sort((a,b)=>a.localeCompare(b,"he")).map(x=>d+" › "+x)]);
 }
 function pwModal(){
   openModal('<h2>החלפת סיסמה</h2>'+
@@ -1133,22 +1571,29 @@ function pwModal(){
   });
 }
 function importModal(){
-  openModal('<h2>ייבוא נתונים</h2><p style="margin:0">בחר את קובץ הנתונים שיוצא מגרסת Claude של 5TRACK (<span dir="ltr">5track-data.json</span>). עובדים ונקודות שכבר קיימים עם אותו מזהה יעודכנו, ולא ישוכפלו.</p>'+
+  openModal('<h2>ייבוא נתונים</h2><p style="margin:0">בחר את קובץ הנתונים שיוצא מגרסת Claude של 5TRACK (<span dir="ltr">5track-data.json</span>). רשומות עם אותו מזהה יעודכנו ולא ישוכפלו.</p>'+
     '<input type="file" id="i_file" accept="application/json,.json" class="inp">'+
+    '<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="i_wipe" style="margin-top:4px"> <span>למחוק לפני הייבוא את כל העובדים והרשומות שכבר נמצאים באתר. המחיקה סופית.</span></label>'+
     '<p class="err" id="i_err"></p><div class="row"><button class="btn ghost" id="i_cancel">ביטול</button><button class="btn primary" id="i_go">ייבוא</button></div>',
   ov=>{
     ov.querySelector("#i_cancel").onclick=closeModal;
     ov.querySelector("#i_go").onclick=async()=>{
-      const f=ov.querySelector("#i_file").files[0],er=ov.querySelector("#i_err"),btn=ov.querySelector("#i_go");
+      const f=ov.querySelector("#i_file").files[0],er=ov.querySelector("#i_err"),btn=ov.querySelector("#i_go"),wipe=ov.querySelector("#i_wipe").checked;
       if(!f){er.textContent="בחר קובץ";return}
       let j;try{j=JSON.parse(await f.text())}catch(e){er.textContent="הקובץ לא תקין";return}
       if(!j||j.format!=="5track-export"||typeof j.docs!=="object"){er.textContent="זה לא קובץ נתונים של 5TRACK";return}
-      const ent=Object.entries(j.docs).filter(([id,d])=>d&&/^(employee|note|report)$/.test(d.type)&&/^[A-Za-z0-9_-]{1,200}$/.test(id));
+      const ok=/^(employee|note|report|doc|cert|event|fb|metric|config)$/;
+      const ent=Object.entries(j.docs).filter(([id,d])=>d&&ok.test(d.type)&&/^[A-Za-z0-9_-]{1,200}$/.test(id));
+      const empMap={};ent.forEach(([id,d])=>{if(d.type==="employee")empMap[id]=d});
       btn.disabled=true;btn.textContent="מייבא…";
       try{
+        if(wipe){
+          const ids=[...new Set(Object.values(trackMaps).flatMap(m=>[...m.keys()]))];
+          for(let i=0;i<ids.length;i+=400){const b=db.batch();ids.slice(i,i+400).forEach(id=>b.delete(rawCol.doc(id)));await b.commit()}
+        }
         for(let i=0;i<ent.length;i+=400){
           const b=db.batch();
-          ent.slice(i,i+400).forEach(([id,d])=>{const x={...d};delete x.photo;b.set(col.doc(id),x)});
+          ent.slice(i,i+400).forEach(([id,d])=>{const x={...d};["photo","fileId","fileUrl","fileName","fileSize","fileChunks"].forEach(k=>delete x[k]);b.set(rawCol.doc(id),withKeys(x,empMap))});
           await b.commit();
         }
         closeModal();toast("יובאו "+ent.length+" רשומות");
@@ -1162,33 +1607,101 @@ function confirmModal(title,body,label,fn){
 }
 
 /* ---------- boot ---------- */
+function keysForAsg(asg){const k=new Set();(asg||[]).forEach(a=>{if(a&&a.dept){k.add(a.dept);if(a.sub)k.add(a.dept+" › "+a.sub)}});return [...k]}
+function keysForEmpId(id,extra){const e=(extra&&extra[id])||allEmployees.find(x=>x.id===id);return e?keysForAsg(asgOf(e)):[]}
+function withKeys(d,extra){
+  if(!d||typeof d!=="object") return d;
+  if(d.type==="employee") return {...d,scopeKeys:keysForAsg(Array.isArray(d.assignments)?d.assignments:asgOf(d))};
+  if(d.type==="config") return {...d,scopeKeys:["*"]};
+  if(d.employeeId) return {...d,scopeKeys:keysForEmpId(d.employeeId,extra)};
+  return {...d,scopeKeys:[]};
+}
+function wrapCol(raw){
+  const wdoc=id=>{const r=raw.doc(id);return {id:r.id,
+    set:d=>r.set(withKeys(d)),
+    update:async d=>{
+      if(d&&Array.isArray(d.assignments)&&allEmployees.some(x=>x.id===r.id)){
+        const keys=keysForAsg(d.assignments);
+        await r.update({...d,scopeKeys:keys});
+        const refs=[];[...allNotes,...reports,...recs].filter(x=>x.employeeId===r.id).forEach(x=>{refs.push(raw.doc(x.id));
+          if(x.fileId){refs.push(db.doc("files/"+x.fileId));for(let i=0;i<(x.fileChunks||0);i++)refs.push(db.doc("fileChunks/"+x.fileId+"_"+i))}});
+        for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(ref=>b.update(ref,{scopeKeys:keys}));await b.commit().catch(()=>{})}
+        return;
+      }
+      return r.update(d);
+    },
+    delete:()=>r.delete()}};
+  return {doc:id=>wdoc(id||raw.doc().id),add:async d=>{const r=raw.doc();await r.set(withKeys(d));return {id:r.id}}};
+}
+/* files are stored in Firestore in chunks (no paid Storage plan needed) */
+const CHUNK=600*1024;
+function b64(buf){let t="";const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(t)}
+const filesApi={
+  async upload(file,opts){
+    opts=opts||{};if(file.size>8*1024*1024) throw {code:"too_large"};
+    const keys=opts.employeeId?keysForEmpId(opts.employeeId):[];
+    const id=db.collection("files").doc().id,buf=await file.arrayBuffer(),n=Math.max(1,Math.ceil(buf.byteLength/CHUNK));
+    for(let i=0;i<n;i++) await db.doc("fileChunks/"+id+"_"+i).set({fileId:id,i,data:b64(buf.slice(i*CHUNK,(i+1)*CHUNK)),scopeKeys:keys});
+    await db.doc("files/"+id).set({name:file.name||"file",type:file.type||"application/octet-stream",size:buf.byteLength,chunks:n,employeeId:opts.employeeId||"",scopeKeys:keys,createdAt:Date.now(),by:authed});
+    return {id,url:"",sizeBytes:buf.byteLength,chunks:n};
+  },
+  async delete(id){const m=await db.doc("files/"+id).get();const n=m.exists?(m.data().chunks||0):0;for(let i=0;i<n;i++)await db.doc("fileChunks/"+id+"_"+i).delete().catch(()=>{});await db.doc("files/"+id).delete()}
+};
+async function openFile(id,name,w){
+  try{
+    const m=await db.doc("files/"+id).get();if(!m.exists)throw 0;const meta=m.data(),parts=[];
+    for(let i=0;i<meta.chunks;i++){const c=await db.doc("fileChunks/"+id+"_"+i).get();const bin=atob(c.data().data);const u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);parts.push(u)}
+    const url=URL.createObjectURL(new Blob(parts,{type:meta.type}));
+    if(w&&!w.closed) w.location.href=url; else {const a=document.createElement("a");a.href=url;a.download=name||meta.name;document.body.appendChild(a);a.click();a.remove()}
+  }catch(e){if(w&&!w.closed)w.close();toast("פתיחת הקובץ לא הצליחה")}
+}
+document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("[data-file]");if(!a)return;ev.preventDefault();
+  let w=null;try{w=window.open("","_blank");if(w)w.document.write('<p style="font-family:sans-serif;direction:rtl;padding:20px">טוען קובץ…</p>')}catch(e){}
+  openFile(a.dataset.file,a.dataset.name,w)});
+
+function rebuildTrack(){
+  const seen=new Map();Object.values(trackMaps).forEach(m=>m.forEach((v,k)=>seen.set(k,v)));
+  allEmployees=[];allNotes=[];reports=[];recs=[];metricDefs=null;
+  seen.forEach((v,id)=>{
+    if(v.type==="employee")allEmployees.push({id,...v});
+    else if(v.type==="note")allNotes.push({id,...v});
+    else if(v.type==="report")reports.push({id,...v});
+    else if(REC[v.type]||v.type==="metric")recs.push({id,...v});
+    else if(v.type==="config"&&id==="cfg-metrics"&&Array.isArray(v.metrics))metricDefs=v.metrics;});
+  applyScope();loaded=true;offline=false;
+  if(!authed) return;
+  if(!modalRoot.innerHTML){
+    const ae=document.activeElement, fid=ae&&(ae.id==="noteText"||ae.id==="fsearch")?ae.id:null, pos=fid?ae.selectionStart:0;
+    render();
+    if(fid){const t=document.getElementById(fid);if(t){t.focus();try{t.setSelectionRange(pos,pos)}catch(e){}}}
+  }
+}
+function subscribeTrack(timer){
+  const all=me.role==="admin"||me.scopeAll!==false;
+  const keys=all?["__all"]:[...new Set([...(Array.isArray(me.scope)?me.scope:[]).slice(0,10),"*"])];
+  const sig=keys.join("|");if(sig===trackKey)return;
+  trackUnsubs.forEach(f=>{try{f()}catch(e){}});trackUnsubs=[];trackMaps={};trackKey=sig;loaded=false;
+  const onErr=()=>{if(timer)clearTimeout(timer);if(!loaded){offline=true;render()}else toast("החיבור לנתונים נקטע. רענן את העמוד.")};
+  keys.forEach(k=>{
+    const q=k==="__all"?rawCol:rawCol.where("scopeKeys","array-contains",k);
+    trackUnsubs.push(q.onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,v)});trackMaps[k]=m;
+      if(Object.keys(trackMaps).length>=keys.length){if(timer)clearTimeout(timer);rebuildTrack()}},onErr));
+  });
+}
 function startSession(user){
   stopSubs();
   authUser=user; uid=user.uid; loaded=false; offline=false; render();
-  const timer=setTimeout(()=>{if(!loaded){offline=true;render()}},12000);
+  const timer=setTimeout(()=>{if(!loaded){offline=true;render()}},15000);
+  rawCol=db.collection("track"); col=wrapCol(rawCol); assetsApi=filesApi;
   unsubs.push(db.collection("users").onSnapshot(snap=>{
     usersCfg={};let mine=null;
-    snap.docs.forEach(d=>{const v=d.data();if(!v||!v.username)return;usersCfg[v.username]={...v,uid:d.id};if(d.id===uid)mine=v});
+    snap.docs.forEach(d=>{const v=d.data();if(!v||!v.username)return;
+      usersCfg[v.username]={...v,uid:d.id,scope:{all:v.scopeAll!==false,items:Array.isArray(v.scope)?v.scope:[]}};if(d.id===uid)mine=v});
     if(!mine||!mine.active){authMsg=mine?"החשבון שלך הושבת. פנה למנהל המערכת.":"אין לחשבון הזה גישה למערכת.";auth.signOut();return}
     me=mine;authed=mine.username;isOwner=mine.role==="admin";cfgLoaded=true;
+    subscribeTrack(timer);applyScope();
     if(!modalRoot.innerHTML) render(); else renderTop();
   },err=>{clearTimeout(timer);authMsg="אין לחשבון הזה גישה למערכת.";auth.signOut();}));
-  col=db.collection("track");
-  unsubs.push(col.onSnapshot(snap=>{
-    employees=[];notes=[];reports=[];
-    snap.docs.forEach(d=>{const v=d.data();if(!v)return;
-      if(v.type==="employee")employees.push({id:d.id,...v});
-      else if(v.type==="note")notes.push({id:d.id,...v});
-      else if(v.type==="report")reports.push({id:d.id,...v});});
-    clearTimeout(timer);
-    loaded=true;offline=false;
-    if(!authed) return;
-    if(!modalRoot.innerHTML||view.page==="home"||view.page==="find") {
-      const ae=document.activeElement, fid=ae&&(ae.id==="noteText"||ae.id==="fsearch")?ae.id:null, pos=fid?ae.selectionStart:0;
-      render();
-      if(fid){const t=document.getElementById(fid);if(t){t.focus();try{t.setSelectionRange(pos,pos)}catch(e){}}}
-    }
-  },err=>{clearTimeout(timer);if(!loaded){offline=true;render()}else toast("החיבור לנתונים נקטע. רענן את העמוד.")}));
 }
 readHash();
 if(!configured){render();}
@@ -1196,10 +1709,10 @@ else{
   try{
     fbApp=firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
     auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
-    db.doc("config/setup").get().then(s=>{setupDone=s.exists;if(!authUser)render()}).catch(()=>{setupDone=true;if(!authUser)render()});
+    db.doc("config/setup").get().then(sn=>{setupDone=sn.exists;if(!authUser)render()}).catch(()=>{setupDone=true;if(!authUser)render()});
     auth.onAuthStateChanged(user=>{
       if(user){if(!settingUp)startSession(user)}
-      else{stopSubs();authUser=null;authed=null;me=null;isOwner=false;uid=null;usersCfg={};employees=[];notes=[];reports=[];loaded=false;closeModal();render()}
+      else{stopSubs();authUser=null;authed=null;me=null;isOwner=false;uid=null;usersCfg={};allEmployees=[];allNotes=[];employees=[];notes=[];reports=[];recs=[];loaded=false;closeModal();render()}
     });
   }catch(e){offline=true;render()}
 }

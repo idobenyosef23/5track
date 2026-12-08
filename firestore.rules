@@ -4,10 +4,24 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
-    function member() {
-      return signedIn() && exists(profilePath()) && get(profilePath()).data.active == true;
+    function me() { return get(profilePath()).data; }
+    function member() { return signedIn() && exists(profilePath()) && me().active == true; }
+    function admin() { return member() && me().role == 'admin'; }
+    // Sees the whole organisation: admins, and users without a department limit.
+    function seesAll() { return admin() || me().get('scopeAll', true) != false; }
+    function sc() { return me().get('scope', []); }
+    function keyAt(d, i) { return sc().size() > i && sc()[i] in d.scopeKeys; }
+    // A limited user sees a document when one of their departments (up to 10) is in its scopeKeys,
+    // or when the document is shared with everyone ('*', e.g. the metrics settings).
+    function scopedSee(d) {
+      return '*' in d.scopeKeys
+        || keyAt(d, 0) || keyAt(d, 1) || keyAt(d, 2) || keyAt(d, 3) || keyAt(d, 4)
+        || keyAt(d, 5) || keyAt(d, 6) || keyAt(d, 7) || keyAt(d, 8) || keyAt(d, 9);
     }
-    function admin() { return member() && get(profilePath()).data.role == 'admin'; }
+    function canSee(d) { return member() && (seesAll() || scopedSee(d)); }
+    function canWriteDoc(d) {
+      return member() && (seesAll() || (d.scopeKeys is list && !('*' in d.scopeKeys) && scopedSee(d)));
+    }
     function setupPath() { return /databases/$(database)/documents/config/setup; }
 
     // Tells the login page whether first-time setup was already done.
@@ -22,21 +36,37 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if member() || (signedIn() && request.auth.uid == userId);
-      // Admin adds managers; the very first admin is created once, together with config/setup.
       allow create: if admin()
         || (signedIn() && request.auth.uid == userId
             && !exists(setupPath()) && existsAfter(setupPath())
             && request.resource.data.role == 'admin');
       allow update: if (admin() && !(request.auth.uid == userId
-                          && request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'active'])))
+                          && request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'active', 'scopeAll', 'scope'])))
         || (member() && request.auth.uid == userId
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['display']));
       allow delete: if false;
     }
 
-    // Employees, notes and reports: every active manager reads and writes.
+    // Employees, notes, documents, certifications, events, metrics, feedback, reports.
     match /track/{docId} {
-      allow read, write: if member();
+      allow read: if canSee(resource.data);
+      allow create: if canWriteDoc(request.resource.data);
+      allow update: if canWriteDoc(resource.data) && canWriteDoc(request.resource.data);
+      allow delete: if canWriteDoc(resource.data);
+    }
+
+    // Uploaded files (PDF / images), stored in chunks.
+    match /files/{fileId} {
+      allow read: if canSee(resource.data);
+      allow create: if canWriteDoc(request.resource.data);
+      allow update: if canWriteDoc(resource.data) && canWriteDoc(request.resource.data);
+      allow delete: if canWriteDoc(resource.data);
+    }
+    match /fileChunks/{chunkId} {
+      allow read: if canSee(resource.data);
+      allow create: if canWriteDoc(request.resource.data);
+      allow update: if canWriteDoc(resource.data) && canWriteDoc(request.resource.data);
+      allow delete: if canWriteDoc(resource.data);
     }
 
     match /{document=**} {
